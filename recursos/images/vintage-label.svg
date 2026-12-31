@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+  <rect width="900" height="600" fill="#eadfca"/>
+  <circle cx="134" cy="120" r="160" fill="#d9c8a9"/>
+  <ellipse cx="451" cy="489" rx="235" ry="33" fill="#b6a180" opacity=".45"/>
+  <path d="M303 152h296l-17 275q-131 73-262 0z" fill="#c79b70"/>
+  <path d="M320 174h262l-14 239q-117 66-234 0z" fill="#f2e7d2"/>
+  <path d="M339 196h224v198q-112 58-224 0z" fill="#445f4b"/>
+  <path d="M354 211h194v168q-97 48-194 0z" fill="none" stroke="#d8c59d" stroke-width="2"/>
+  <text x="451" y="258" text-anchor="middle" fill="#e9d8b8" font-family="Georgia,serif" font-size="18" letter-spacing="5">CASA</text>
+  <text x="451" y="307" text-anchor="middle" fill="#f5e9d5" font-family="Georgia,serif" font-size="32" font-style="italic">Botánica</text>
+  <path d="M410 336q41-45 82 0-41 41-82 0z" fill="none" stroke="#d2bc93" stroke-width="2"/>
+  <path d="M451 336v-25m0 25-16-12m16 12 16-12" fill="none" stroke="#d2bc93" stroke-width="2"/>
+  <path d="M363 367h176" stroke="#d2bc93" stroke-width="2"/>
+  <text x="451" y="390" text-anchor="middle" fill="#e9d8b8" font-family="Arial,sans-serif" font-size="9" letter-spacing="3">EST. 1987 · SMALL BATCH</text>
+  <path d="M338 150q-8-30 17-44h190q25 14 17 44z" fill="#ead9bd"/>
+  <path d="M366 105q84-25 168 0" fill="none" stroke="#be9167" stroke-width="7"/>
+</svg>

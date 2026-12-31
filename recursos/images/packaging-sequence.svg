@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 600">
+  <defs>
+    <linearGradient id="kraft" x2="1" y2="1"><stop stop-color="#dfc8a4"/><stop offset="1" stop-color="#a8865e"/></linearGradient>
+    <linearGradient id="deep" x2="0" y2="1"><stop stop-color="#516657"/><stop offset="1" stop-color="#283d34"/></linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#efe9dc" opacity=".14"/></pattern>
+  </defs>
+  <g transform="translate(0 0)">
+    <rect width="600" height="600" fill="#304238"/><rect width="600" height="600" fill="url(#dots)"/>
+    <circle cx="300" cy="300" r="205" fill="none" stroke="#71806b" stroke-width="1"/>
+    <path d="M173 182h102V126h50v56h102v89h55v58h-55v89H325v56h-50v-56H173v-89h-55v-58h55z" fill="#cfb28a" stroke="#f0e2c9" stroke-width="3"/>
+    <path d="M275 182v89m50-89v89m-152 0h152m50 0h102M173 329h152m50 0h102m-203 58v-58m50 58v-58" fill="none" stroke="#8c704e" stroke-width="2" stroke-dasharray="7 7"/>
+    <path d="M193 204h62v63h-62zm150 0h62v63h-62zm-150 145h62v63h-62zm150 0h62v63h-62z" fill="#41594b"/>
+    <text x="300" y="302" text-anchor="middle" fill="#304238" font-family="Arial,sans-serif" font-size="12" letter-spacing="4">DIELINE / 01</text>
+    <text x="300" y="493" text-anchor="middle" fill="#ddd0ba" font-family="Georgia,serif" font-size="17" font-style="italic">La lógica empieza en el plano.</text>
+  </g>
+  <g transform="translate(600 0)">
+    <rect width="600" height="600" fill="#39483b"/><rect width="600" height="600" fill="url(#dots)"/>
+    <circle cx="300" cy="300" r="205" fill="none" stroke="#71806b" stroke-width="1"/>
+    <path d="m174 231 126-60 127 60v139l-127 64-126-64z" fill="url(#kraft)" stroke="#f0e2c9" stroke-width="2"/>
+    <path d="m174 231 126 62v141l-126-64z" fill="#cfb28a"/>
+    <path d="m300 293 127-62v139l-127 64z" fill="#9c7d58"/>
+    <path d="m174 231 126-60v62l-126 62zm126-60 127 60v61l-127 1z" fill="#dec8a5"/>
+    <path d="m174 231 126 62m127-62-127 62m-126-62v139m252-139v139" fill="none" stroke="#786347" stroke-width="2" stroke-dasharray="6 6"/>
+    <path d="M221 257v82l56 28v-82zm158 0v82l-56 28v-82z" fill="#385346" opacity=".86"/>
+    <text x="300" y="496" text-anchor="middle" fill="#ddd0ba" font-family="Georgia,serif" font-size="17" font-style="italic">Una estructura empieza a tomar forma.</text>
+  </g>
+  <g transform="translate(1200 0)">
+    <rect width="600" height="600" fill="#35443a"/><rect width="600" height="600" fill="url(#dots)"/>
+    <circle cx="300" cy="300" r="205" fill="none" stroke="#71806b" stroke-width="1"/>
+    <path d="m174 217 126-66 128 66-128 67z" fill="#ead9bd"/>
+    <path d="m174 217 126 67v144l-126-69z" fill="url(#kraft)"/>
+    <path d="m300 284 128-67v142l-128 69z" fill="#9c7d58"/>
+    <path d="m198 226 102-54 104 54-104 55z" fill="#d9c19d"/>
+    <path d="m199 249 83 44v89l-83-45z" fill="#405b4a"/>
+    <text x="238" y="322" text-anchor="middle" fill="#f3e7d4" font-family="Georgia,serif" font-size="12" letter-spacing="3">FORMA</text>
+    <path d="m318 307 82-43v42l-82 44z" fill="#b68e64"/>
+    <path d="m327 317 58-30m-58 41 58-30" stroke="#efe2cc" stroke-width="2" opacity=".8"/>
+    <text x="300" y="496" text-anchor="middle" fill="#ddd0ba" font-family="Georgia,serif" font-size="17" font-style="italic">El sistema se reconoce al instante.</text>
+  </g>
+  <g transform="translate(1800 0)">
+    <rect width="600" height="600" fill="#304238"/><rect width="600" height="600" fill="url(#dots)"/>
+    <circle cx="300" cy="300" r="205" fill="none" stroke="#71806b" stroke-width="1"/>
+    <path d="m176 297 124-66 126 67-126 68z" fill="#e7d5b8"/>
+    <path d="m176 297 124 69v112l-124-69z" fill="url(#kraft)"/>
+    <path d="m300 366 126-68v111l-126 69z" fill="#9d7e5a"/>
+    <path d="m176 297 124-66 126 67-126 68z" fill="#f0e1c7"/>
+    <path d="m203 295 97-50 96 52-96 52z" fill="#385347"/>
+    <path d="m222 292 78-40 77 41-77 42z" fill="#b88d65"/>
+    <path d="m234 288 66-34 65 35-65 35z" fill="#3f5b4a"/>
+    <path d="M252 277q48-34 96 0" fill="none" stroke="#e6d1ae" stroke-width="4"/>
+    <path d="m252 277 8 20m88-20-8 20" fill="none" stroke="#e6d1ae" stroke-width="3"/>
+    <text x="300" y="496" text-anchor="middle" fill="#ddd0ba" font-family="Georgia,serif" font-size="17" font-style="italic">Cada apertura es parte de la marca.</text>
+  </g>
+</svg>

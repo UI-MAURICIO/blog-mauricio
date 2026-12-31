@@ -1,0 +1,146 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Panel de control | Impulso Digital{% endblock %}
+{% block meta_description %}Administración central de Impulso Digital.{% endblock %}
+{% block panel_heading %}Centro de control{% endblock %}
+{% block breadcrumb_current %}Resumen general{% endblock %}
+
+{% block panel_content %}
+            <section class="dash-welcome">
+                <div>
+                    <p class="dash-eyebrow">Administración privada · {{ panel_rol_etiqueta|default:"Superusuario Root" }}</p>
+                    <h1>Panel de control</h1>
+                    <p>Hola, {{ request.user.get_full_name|default:request.user.username }}. Aquí tienes el estado actual de tu sitio.</p>
+                </div>
+                <time class="dash-date" datetime="{% now 'c' %}">{% now "D, d M Y" %}</time>
+            </section>
+
+            <section aria-labelledby="dash-overview-title">
+                <div class="dash-section-heading">
+                    <div><p class="dash-eyebrow">01 / Actividad</p><h2 id="dash-overview-title">Resumen operativo</h2></div>
+                    <span class="dash-live"><i></i> Sitio en línea</span>
+                </div>
+                <div class="dash-stats">
+                    <a class="dash-stat" href="{% url 'panel:mensajes_contacto' %}?estado=nuevo">
+                        <span>Mensajes por revisar</span><strong>{{ resumen.mensajes }}</strong><small>Solicitudes nuevas</small>
+                    </a>
+                    <a class="dash-stat" href="{% url 'panel:publicaciones' %}?estado=borrador">
+                        <span>Contenido en borrador</span><strong>{{ resumen.borradores }}</strong><small>Publicaciones, proyectos y servicios</small>
+                    </a>
+                    <a class="dash-stat" href="{% url 'panel:catalogo_productos' %}">
+                        <span>Productos activos</span><strong>{{ resumen.productos_activos }}<small> / {{ resumen.productos }}</small></strong><small>Visibles en el catálogo</small>
+                    </a>
+                    <a class="dash-stat" href="{% url 'panel:catalogo_recursos' %}">
+                        <span>Medios publicados</span><strong>{{ resumen.recursos_publicados }}<small> / {{ resumen.recursos }}</small></strong><small>Imágenes, audio y video</small>
+                    </a>
+                </div>
+            </section>
+
+            <section class="dash-analytics" aria-label="Visualizaciones de contenido y catálogo">
+                <article class="dash-card dash-chart-card">
+                    <header>
+                        <div><p class="dash-eyebrow">02 / Inventario</p><h2>Contenido por módulo</h2></div>
+                        <span class="dash-card-caption">Registros actuales</span>
+                    </header>
+                    <div class="dash-bars">
+                        {% for item in distribucion_contenido %}
+                            <div class="dash-bar-row">
+                                <div><span>{{ item.nombre }}</span><strong>{{ item.total }}</strong></div>
+                                <div class="dash-bar-track" role="img" aria-label="{{ item.total }} {{ item.nombre|lower }}">
+                                    <span style="width: {{ item.porcentaje }}%;"></span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <p class="dash-chart-note">Los gráficos reflejan los registros almacenados, no estimaciones.</p>
+                </article>
+
+                <article class="dash-card dash-catalog-card">
+                    <div><p class="dash-eyebrow">03 / Catálogo</p><h2>Productos activos</h2></div>
+                    <div class="dash-ring" role="img" aria-label="{{ resumen.productos_activos_porcentaje }}% de productos activos" style="--control-progress: {{ resumen.productos_activos_porcentaje }}%;">
+                        <span>{{ resumen.productos_activos_porcentaje }}<small>%</small></span>
+                    </div>
+                    <p><strong>{{ resumen.productos_activos }} de {{ resumen.productos }}</strong> soluciones visibles en el catálogo.</p>
+                    <a href="{% url 'panel:catalogo_productos' %}">Administrar productos <span aria-hidden="true">↗</span></a>
+                </article>
+            </section>
+
+            <section class="dash-section" aria-labelledby="dash-modules-title">
+                <div class="dash-section-heading">
+                    <div><p class="dash-eyebrow">04 / Gestión del portal</p><h2 id="dash-modules-title">Módulos de administración</h2></div>
+                    <a class="dash-section-link" href="{% url 'admin:index' %}">Ver todos <span aria-hidden="true">↗</span></a>
+                </div>
+                <div class="dash-module-grid">
+                    {% if perms.publicaciones.view_publicacion %}
+                    <article class="dash-module">
+                        <span class="dash-module-index">01</span><div><h3>Contenido editorial</h3><p>Redacta, categoriza, programa y publica artículos y revistas.</p></div>
+                        <div><a href="{% url 'panel:publicaciones' %}">Ver publicaciones <span>{{ resumen.publicaciones }}</span></a>{% if perms.publicaciones.add_publicacion %}<a href="{% url 'panel:publicacion_nueva' %}">Crear publicación ↗</a>{% endif %}<a href="{% url 'admin:publicaciones_publicacion_changelist' %}">Abrir en Django Admin ↗</a></div>
+                    </article>
+                    {% endif %}
+                    {% if perms.proyectos.view_proyecto or perms.servicios.view_servicio %}
+                    <article class="dash-module">
+                        <span class="dash-module-index">02</span><div><h3>Proyectos y servicios</h3><p>Actualiza el portafolio, servicios, estados y fechas de publicación.</p></div>
+                        <div>{% if perms.proyectos.view_proyecto %}<a href="{% url 'panel:proyectos' %}">Proyectos <span>{{ resumen.proyectos }}</span></a>{% endif %}{% if perms.servicios.view_servicio %}<a href="{% url 'panel:servicios' %}">Servicios <span>{{ resumen.servicios }}</span></a>{% endif %}</div>
+                    </article>
+                    {% endif %}
+                    {% if perms.catalogo.view_producto or perms.catalogo.view_categoria or perms.catalogo.view_etiqueta %}
+                    <article class="dash-module">
+                        <span class="dash-module-index">03</span><div><h3>Catálogo de soluciones</h3><p>Controla productos, categorías, etiquetas y visibilidad comercial.</p></div>
+                        <div>{% if perms.catalogo.view_producto %}<a href="{% url 'panel:catalogo_productos' %}">Productos <span>{{ resumen.productos }}</span></a>{% endif %}{% if perms.catalogo.view_categoria %}<a href="{% url 'panel:catalogo_categorias' %}">Categorías <span>{{ resumen.categorias }}</span></a>{% endif %}{% if perms.catalogo.view_etiqueta %}<a href="{% url 'panel:catalogo_etiquetas' %}">Etiquetas <span>{{ resumen.etiquetas }}</span></a>{% endif %}{% if perms.catalogo.view_producto %}<a href="{% url 'admin:catalogo_producto_changelist' %}">Productos en Django Admin ↗</a>{% endif %}{% if perms.catalogo.view_categoria %}<a href="{% url 'admin:catalogo_categoria_changelist' %}">Categorías en Django Admin ↗</a>{% endif %}</div>
+                    </article>
+                    {% endif %}
+                    {% if perms.catalogo.view_recurso %}
+                    <article class="dash-module">
+                        <span class="dash-module-index">04</span><div><h3>Biblioteca multimedia</h3><p>Sube y publica imágenes, videos y audios del sitio.</p></div>
+                        <div><a href="{% url 'panel:catalogo_recursos' %}">Administrar recursos <span>{{ resumen.recursos }}</span></a><a href="{% url 'admin:catalogo_recurso_changelist' %}">Recursos en Django Admin ↗</a><a href="{% url 'catalogo:galeria' %}">Ver galería pública ↗</a></div>
+                    </article>
+                    {% endif %}
+                    {% if perms.contacto.view_mensajecontacto %}
+                    <article class="dash-module">
+                        <span class="dash-module-index">05</span><div><h3>Atención y solicitudes</h3><p>Revisa consultas y actualiza el estado de seguimiento.</p></div>
+                        <div><a href="{% url 'panel:mensajes_contacto' %}">Bandeja de mensajes <span>{{ resumen.mensajes }}</span></a><a href="{% url 'admin:contacto_mensajecontacto_changelist' %}">Mensajes en Django Admin ↗</a></div>
+                    </article>
+                    {% endif %}
+                    {% if request.user.is_superuser %}
+                    <article class="dash-module">
+                        <span class="dash-module-index">06</span><div><h3>Usuarios y permisos</h3><p>Administra cuentas del equipo con el mínimo privilegio.</p></div>
+                        <div><a href="{% url 'panel:usuarios' %}">Usuarios <span>{{ resumen.usuarios }}</span></a><a href="{% url 'panel:grupos' %}">Grupos y roles ↗</a><a href="{% url 'panel:permisos_catalogo' %}">Catálogo de permisos ↗</a><a href="{% url 'admin:auth_user_changelist' %}">Abrir en Django Admin ↗</a></div>
+                    </article>
+                    {% endif %}
+                    {% if perms.pagos.view_pago %}
+                    <article class="dash-module">
+                        <span class="dash-module-index">07</span><div><h3>Pasarela híbrida de pagos</h3><p>Concilia cobros automáticos (Stripe y PayPal) y pagos directos verificados (Zelle, Binance, Pago Móvil, Transferencia y Ubii Pagos).</p></div>
+                        <div><a href="{% url 'panel:pagos' %}">Pagos y conciliación <span>{{ panel_pagos_pendientes|default:0 }}</span></a>{% if perms.pagos.change_configuracionpago %}<a href="{% url 'panel:pagos_configuracion' %}">Configurar cuentas y métodos</a>{% endif %}</div>
+                    </article>
+                    {% endif %}
+                    {% if perms.contacto.view_mensajecontacto or perms.contacto.change_configuracionredes %}
+                    <article class="dash-module">
+                        <span class="dash-module-index">08</span><div><h3>Alertas móvil y redes</h3><p>Controla avisos instantáneos a WhatsApp, Telegram, ntfy y SMTP, y edita las redes sociales visibles en la web.</p></div>
+                        <div><a href="{% url 'panel:notificaciones_movil' %}">Abrir alertas y redes</a><a href="{% url 'panel:seguridad_2fa' %}">Seguridad 2FA</a></div>
+                    </article>
+                    {% endif %}
+                </div>
+            </section>
+
+            {% if perms.contacto.view_mensajecontacto %}
+            <section class="dash-card dash-recent" aria-labelledby="recent-messages-title">
+                <div class="dash-section-heading">
+                    <div><p class="dash-eyebrow">05 / Seguimiento</p><h2 id="recent-messages-title">Mensajes recientes</h2></div>
+                    <a class="dash-section-link" href="{% url 'panel:mensajes_contacto' %}">Abrir bandeja <span aria-hidden="true">↗</span></a>
+                </div>
+                {% if mensajes_recientes %}
+                    <div class="dash-message-list">
+                        {% for mensaje in mensajes_recientes %}
+                            <a class="dash-message" href="{% url 'panel:mensaje_contacto_detalle' mensaje.pk %}">
+                                <span class="dash-message-status status-{{ mensaje.estado }}">{{ mensaje.get_estado_display }}</span>
+                                <span><strong>{{ mensaje.asunto }}</strong><small>{{ mensaje.nombre }} · {{ mensaje.correo }}</small></span>
+                                <time datetime="{{ mensaje.recibido|date:'c' }}">{{ mensaje.recibido|date:"d/m/Y H:i" }}</time>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="dash-empty">No hay mensajes recibidos todavía.</p>
+                {% endif %}
+            </section>
+            {% endif %}
+{% endblock %}

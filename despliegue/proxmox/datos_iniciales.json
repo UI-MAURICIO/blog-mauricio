@@ -1,0 +1,491 @@
+[
+  {
+    "model": "catalogo.categoria",
+    "pk": 1,
+    "fields": {
+      "nombre": "Packaging & diseño",
+      "slug": "packaging",
+      "descripcion": ""
+    }
+  },
+  {
+    "model": "catalogo.categoria",
+    "pk": 2,
+    "fields": {
+      "nombre": "Sistemas empresariales",
+      "slug": "sistemas-empresariales",
+      "descripcion": ""
+    }
+  },
+  {
+    "model": "catalogo.categoria",
+    "pk": 3,
+    "fields": {
+      "nombre": "Experiencia digital",
+      "slug": "experiencia-digital",
+      "descripcion": ""
+    }
+  },
+  {
+    "model": "catalogo.etiqueta",
+    "pk": 1,
+    "fields": {
+      "nombre": "Arquitectura Web",
+      "slug": "arquitectura-web"
+    }
+  },
+  {
+    "model": "catalogo.etiqueta",
+    "pk": 2,
+    "fields": {
+      "nombre": "Packaging",
+      "slug": "packaging"
+    }
+  },
+  {
+    "model": "catalogo.etiqueta",
+    "pk": 3,
+    "fields": {
+      "nombre": "Sistemas ERP",
+      "slug": "sistemas-erp"
+    }
+  },
+  {
+    "model": "catalogo.etiqueta",
+    "pk": 4,
+    "fields": {
+      "nombre": "Automatización",
+      "slug": "automatizacion"
+    }
+  },
+  {
+    "model": "catalogo.etiqueta",
+    "pk": 5,
+    "fields": {
+      "nombre": "Infraestructura",
+      "slug": "infraestructura"
+    }
+  },
+  {
+    "model": "catalogo.etiqueta",
+    "pk": 6,
+    "fields": {
+      "nombre": "UX Editorial",
+      "slug": "ux-editorial"
+    }
+  },
+  {
+    "model": "catalogo.producto",
+    "pk": 1,
+    "fields": {
+      "nombre": "Packaging system + dieline",
+      "slug": "packaging-system-dieline",
+      "categoria": 1,
+      "resumen": "Una familia de empaques coherente, lista para pasar del plano a producción.",
+      "descripcion": "Diseño estructural y visual del empaque. Incluye exploración de dieline, sistema gráfico, adaptación de formatos y archivos preparados para producción. Materiales, tirajes y alcances se definen en la propuesta.",
+      "estilo": "packaging",
+      "imagen": null,
+      "precio_desde": "450.00",
+      "costo_mano_obra": "180.00",
+      "modelo_cobro": "unico",
+      "destacado": true,
+      "activo": true,
+      "orden": 1,
+      "creado": "2026-12-14T02:12:29.302Z",
+      "actualizado": "2026-12-14T02:12:29.302Z",
+      "galeria": []
+    }
+  },
+  {
+    "model": "catalogo.producto",
+    "pk": 2,
+    "fields": {
+      "nombre": "Caja, inventario & turnos",
+      "slug": "caja-inventario-turnos",
+      "categoria": 2,
+      "resumen": "Visibilidad de ventas, existencias y equipo desde una operación conectada.",
+      "descripcion": "Diseño e integración de flujos para punto de venta, inventario y turnos del equipo. Revisamos tu operación actual antes de recomendar herramientas e implementación.",
+      "estilo": "systems",
+      "imagen": null,
+      "precio_desde": "980.00",
+      "costo_mano_obra": "350.00",
+      "modelo_cobro": "unico",
+      "destacado": true,
+      "activo": true,
+      "orden": 2,
+      "creado": "2026-12-14T02:12:29.327Z",
+      "actualizado": "2026-12-14T02:12:29.327Z",
+      "galeria": []
+    }
+  },
+  {
+    "model": "catalogo.producto",
+    "pk": 3,
+    "fields": {
+      "nombre": "Label design vintage",
+      "slug": "label-design-vintage",
+      "categoria": 1,
+      "resumen": "Una etiqueta con carácter, historia y jerarquía clara en anaquel.",
+      "descripcion": "Dirección visual, diseño de etiqueta, composición tipográfica y preparación de artes finales. Adaptaciones regulatorias y de impresión se acuerdan según producto y mercado.",
+      "estilo": "label",
+      "imagen": null,
+      "precio_desde": "280.00",
+      "costo_mano_obra": "110.00",
+      "modelo_cobro": "unico",
+      "destacado": true,
+      "activo": true,
+      "orden": 3,
+      "creado": "2026-12-14T02:12:29.333Z",
+      "actualizado": "2026-12-14T02:12:29.340Z",
+      "galeria": []
+    }
+  },
+  {
+    "model": "catalogo.producto",
+    "pk": 4,
+    "fields": {
+      "nombre": "ERP, CRM & automatizaciones",
+      "slug": "erp-crm-automatizaciones",
+      "categoria": 2,
+      "resumen": "Procesos, ventas y datos trabajando como un mismo sistema.",
+      "descripcion": "Mapeo de procesos, evaluación de herramientas y automatizaciones para reducir trabajo manual. Integridad de datos, permisos, responsables e hitos forman parte del alcance.",
+      "estilo": "systems",
+      "imagen": null,
+      "precio_desde": "1450.00",
+      "costo_mano_obra": "520.00",
+      "modelo_cobro": "hito",
+      "destacado": false,
+      "activo": true,
+      "orden": 4,
+      "creado": "2026-12-14T02:12:29.341Z",
+      "actualizado": "2026-12-14T02:12:29.341Z",
+      "galeria": []
+    }
+  },
+  {
+    "model": "catalogo.producto",
+    "pk": 5,
+    "fields": {
+      "nombre": "Catálogo web conectado",
+      "slug": "catalogo-web-conectado",
+      "categoria": 3,
+      "resumen": "Una experiencia digital clara, conectada a tus productos y canales.",
+      "descripcion": "Arquitectura de catálogo, diseño responsive y definición de integraciones para publicar y mantener productos. La funcionalidad de pagos, logística y plataformas externas se cotiza de acuerdo al proyecto.",
+      "estilo": "digital",
+      "imagen": null,
+      "precio_desde": "650.00",
+      "costo_mano_obra": "240.00",
+      "modelo_cobro": "unico",
+      "destacado": false,
+      "activo": true,
+      "orden": 5,
+      "creado": "2026-12-14T02:12:29.361Z",
+      "actualizado": "2026-12-14T02:12:29.361Z",
+      "galeria": []
+    }
+  },
+  {
+    "model": "catalogo.producto",
+    "pk": 6,
+    "fields": {
+      "nombre": "Unboxing experience",
+      "slug": "unboxing-experience",
+      "categoria": 1,
+      "resumen": "Del primer contacto al momento de abrir: una experiencia pensada completa.",
+      "descripcion": "Diseño de la secuencia de apertura, materiales, insertos y mensajes de marca dentro del empaque. Prototipamos la experiencia antes de cerrar especificaciones de producción.",
+      "estilo": "packaging",
+      "imagen": null,
+      "precio_desde": "390.00",
+      "costo_mano_obra": "150.00",
+      "modelo_cobro": "unico",
+      "destacado": false,
+      "activo": true,
+      "orden": 6,
+      "creado": "2026-12-14T02:12:29.374Z",
+      "actualizado": "2026-12-14T02:12:29.374Z",
+      "galeria": []
+    }
+  },
+  {
+    "model": "servicios.servicio",
+    "pk": 1,
+    "fields": {
+      "titulo": "Identidad visual y estrategia de marca",
+      "slug": "identidad-visual-estrategia-marca",
+      "resumen": "Sistema gráfico completo, paleta editorial, tipografía, guías de uso y aplicaciones comerciales listas para producir.",
+      "descripcion": "Definimos la identidad visual y el posicionamiento de tu marca desde la raíz.\n\nIncluye arquitectura de marca, logotipo principal y variantes, paleta de color, sistema tipográfico, manual de uso y piezas clave para empaque y entorno digital.",
+      "estado": "publicado",
+      "fecha_publicacion": "2026-12-20T15:06:53.359Z",
+      "creado": "2026-12-20T15:06:53.361Z",
+      "actualizado": "2026-12-20T15:06:53.361Z",
+      "modalidad": "remoto",
+      "precio_desde": "350.00",
+      "costo_mano_obra": "140.00",
+      "modelo_cobro": "unico",
+      "categorias": [],
+      "etiquetas": [],
+      "recursos": []
+    }
+  },
+  {
+    "model": "servicios.servicio",
+    "pk": 2,
+    "fields": {
+      "titulo": "Implementación y despliegue en servidor / Proxmox",
+      "slug": "implementacion-despliegue-proxmox-servidores",
+      "resumen": "Arquitectura de producción dedicada con Proxmox, PostgreSQL, Nginx, SSL, copias de seguridad y endurecimiento de seguridad.",
+      "descripcion": "Llevamos tu plataforma web o sistema empresarial a producción sobre servidor dedicado o Proxmox VE.\n\nIncluye aprovisionamiento de contenedores/VM, Nginx con HTTPS, Gunicorn, PostgreSQL, protección contra fuerza bruta y backups automatizados.",
+      "estado": "publicado",
+      "fecha_publicacion": "2026-12-20T15:06:53.359Z",
+      "creado": "2026-12-20T15:06:53.362Z",
+      "actualizado": "2026-12-20T15:06:53.362Z",
+      "modalidad": "hibrido",
+      "precio_desde": "420.00",
+      "costo_mano_obra": "220.00",
+      "modelo_cobro": "unico",
+      "categorias": [],
+      "etiquetas": [],
+      "recursos": []
+    }
+  },
+  {
+    "model": "servicios.servicio",
+    "pk": 3,
+    "fields": {
+      "titulo": "Desarrollo e integración de sistemas a medida",
+      "slug": "desarrollo-integracion-sistemas-medida",
+      "resumen": "Módulos personalizados, paneles de control por roles, automatización de pedidos, WhatsApp, correo SMTP y APIs.",
+      "descripcion": "Construimos e integramos herramientas a la medida de tu operación comercial.\n\nIncluye análisis de flujos, arquitectura de roles, paneles operativos, integración con canales de mensajería y pruebas de rendimiento.",
+      "estado": "publicado",
+      "fecha_publicacion": "2026-12-20T15:06:53.359Z",
+      "creado": "2026-12-20T15:06:53.363Z",
+      "actualizado": "2026-12-20T15:06:53.363Z",
+      "modalidad": "remoto",
+      "precio_desde": "750.00",
+      "costo_mano_obra": "320.00",
+      "modelo_cobro": "unico",
+      "categorias": [],
+      "etiquetas": [],
+      "recursos": []
+    }
+  },
+  {
+    "model": "servicios.servicio",
+    "pk": 4,
+    "fields": {
+      "titulo": "Producción de contenido editorial y multimedia",
+      "slug": "produccion-contenido-editorial-multimedia",
+      "resumen": "Redacción comercial, curaduría visual, piezas de catálogo, video corto y optimización de activos para web y redes.",
+      "descripcion": "Preparamos el contenido real que da vida a tu web, catálogo y presentaciones comerciales.\n\nIncluye estructura de textos persuasivos, fichas de productos, piezas audiovisuales optimizadas para carga rápida y guías para redes sociales.",
+      "estado": "publicado",
+      "fecha_publicacion": "2026-12-20T15:06:53.359Z",
+      "creado": "2026-12-20T15:06:53.363Z",
+      "actualizado": "2026-12-20T15:06:53.363Z",
+      "modalidad": "hibrido",
+      "precio_desde": "300.00",
+      "costo_mano_obra": "150.00",
+      "modelo_cobro": "mensual",
+      "categorias": [],
+      "etiquetas": [],
+      "recursos": []
+    }
+  },
+  {
+    "model": "proyectos.proyecto",
+    "pk": 1,
+    "fields": {
+      "titulo": "Ecosistema comercial, catálogo USD y cotizador inteligente",
+      "slug": "ecosistema-comercial-y-cotizador-impulso-digital",
+      "resumen": "Plataforma integral con arquitectura de tres roles, carrito combinado de productos y servicios, presupuesto automático con mano de obra y chat en tiempo real.",
+      "descripcion": "Diseño e ingeniería completa de una plataforma web orientada a la conversión comercial y la atención estructurada de clientes.\n\nIncluye separación estricta entre superusuario root, administradores delegados y portal de clientes, junto con un motor de cotización en servidor que consolida productos, servicios, preparación de contenido y mano de obra en documentos imprimibles con folio único.\n\nEl sistema se complementa con cuatro capas de ciberseguridad (Axes, CSP 4.0, 2FA TOTP y HSTS) y preparación para despliegue en Proxmox mediante Cloudflare Tunnel.",
+      "estado": "publicado",
+      "fecha_publicacion": "2026-12-23T16:42:42.805Z",
+      "creado": "2026-12-25T16:42:42.819Z",
+      "actualizado": "2026-12-25T16:42:42.819Z",
+      "enlace": "",
+      "repositorio": "",
+      "destacado": true,
+      "categorias": [
+        3,
+        2
+      ],
+      "etiquetas": [
+        1,
+        5,
+        3
+      ],
+      "recursos": []
+    }
+  },
+  {
+    "model": "proyectos.proyecto",
+    "pk": 2,
+    "fields": {
+      "titulo": "Suite operativa de caja, inventario multipunto y control de turnos",
+      "slug": "sistema-operativo-caja-inventario-y-turnos",
+      "resumen": "Implementación a medida para comercios con control de stock en tiempo real, arqueos de caja, roles por sucursal y reportes ejecutivos.",
+      "descripcion": "Solución diseñada para eliminar hojas de cálculo dispersas y centralizar la operación diaria de tiendas físicas y ventas digitales.\n\nEl módulo integra control de entradas y salidas de inventario, alertas de reposición, apertura y cierre de caja auditado por turno y paneles claros para la gerencia.\n\nResultado: reducción de diferencias de inventario, cierres diarios en menos de cinco minutos y trazabilidad completa de cada movimiento.",
+      "estado": "publicado",
+      "fecha_publicacion": "2026-12-19T16:42:42.805Z",
+      "creado": "2026-12-25T16:42:42.822Z",
+      "actualizado": "2026-12-25T16:42:42.822Z",
+      "enlace": "",
+      "repositorio": "",
+      "destacado": true,
+      "categorias": [
+        2
+      ],
+      "etiquetas": [
+        4,
+        3
+      ],
+      "recursos": []
+    }
+  },
+  {
+    "model": "proyectos.proyecto",
+    "pk": 3,
+    "fields": {
+      "titulo": "Sistema de identidad visual, etiquetas y packaging coleccionable",
+      "slug": "sistema-identidad-y-packaging-linea-artesanal",
+      "resumen": "Arquitectura gráfica, dielines de producción y experiencia de unboxing para una línea de productos de alto valor percibido.",
+      "descripcion": "Desarrollo integral de identidad y empaque para posicionar una línea de productos físicos con coherencia entre el punto de venta y su catálogo digital.\n\nSe construyó un sistema modular de etiquetas, paletas cromáticas diferenciadas por referencia, planos técnicos de troquel listos para imprenta y guía de presentación para envíos.\n\nLa marca logró estandarizar su producción y elevar la percepción de calidad desde el primer contacto físico con el cliente.",
+      "estado": "publicado",
+      "fecha_publicacion": "2026-12-15T16:42:42.805Z",
+      "creado": "2026-12-25T16:42:42.826Z",
+      "actualizado": "2026-12-25T16:42:42.826Z",
+      "enlace": "",
+      "repositorio": "",
+      "destacado": true,
+      "categorias": [
+        3
+      ],
+      "etiquetas": [
+        2,
+        6
+      ],
+      "recursos": []
+    }
+  },
+  {
+    "model": "publicaciones.publicacion",
+    "pk": 1,
+    "fields": {
+      "titulo": "Arquitectura digital que opera sin fricción: del catálogo al presupuesto oficial",
+      "slug": "arquitectura-digital-que-opera-sin-friccion",
+      "resumen": "Cómo estructuramos plataformas empresariales conectando inventario, cotización transparente en USD y mensajería directa en tiempo real.",
+      "descripcion": "En Impulso Digital concebimos cada plataforma como una herramienta operativa viva, no como un folleto estático.\n\nUn ecosistema sólido comienza por ordenar la oferta: productos con precios claros, servicios técnicos modulares y un cálculo transparente de mano de obra que elimina la incertidumbre antes de iniciar un proyecto.\n\nAl integrar formularios de levantamiento guiado, trazabilidad por folio y un canal bidireccional con clientes, los equipos reducen tiempos de respuesta y convierten consultas dispersas en presupuestos ejecutables.",
+      "estado": "publicado",
+      "fecha_publicacion": "2026-12-24T16:42:42.805Z",
+      "creado": "2026-12-25T16:42:42.806Z",
+      "actualizado": "2026-12-25T16:42:42.806Z",
+      "tipo": "revista",
+      "numero": "Edición 01",
+      "categorias": [
+        3,
+        2
+      ],
+      "etiquetas": [
+        1,
+        6
+      ],
+      "recursos": []
+    }
+  },
+  {
+    "model": "publicaciones.publicacion",
+    "pk": 2,
+    "fields": {
+      "titulo": "Sistemas de packaging con intención comercial y precisión técnica de imprenta",
+      "slug": "sistemas-de-packaging-con-intencion-comercial",
+      "resumen": "Claves para unificar troqueles, jerarquía tipográfica y experiencia de unboxing en marcas que compiten en anaquel y comercio electrónico.",
+      "descripcion": "Un empaque bien diseñado cumple dos misiones simultáneas: protege y comunica valor desde el primer segundo.\n\nTrabajamos desde el dieline estructural hasta la selección de acabados, tintas y etiquetas coherentes con la identidad digital de la marca. Cuando el empaque y la tienda web hablan el mismo lenguaje visual, la recordación se multiplica.\n\nCada sistema se entrega documentado y listo para producción en serie, evitando reprocesos costosos en imprenta.",
+      "estado": "publicado",
+      "fecha_publicacion": "2026-12-21T16:42:42.805Z",
+      "creado": "2026-12-25T16:42:42.812Z",
+      "actualizado": "2026-12-25T16:42:42.812Z",
+      "tipo": "articulo",
+      "numero": "Nota 02",
+      "categorias": [
+        3
+      ],
+      "etiquetas": [
+        2,
+        6
+      ],
+      "recursos": []
+    }
+  },
+  {
+    "model": "publicaciones.publicacion",
+    "pk": 3,
+    "fields": {
+      "titulo": "Infraestructura dedicada en Proxmox y Cloudflare: velocidad, 2FA y blindaje real",
+      "slug": "infraestructura-dedicada-proxmox-cloudflare-seguridad",
+      "resumen": "Buenas prácticas de despliegue propio con Nginx, Gunicorn, PostgreSQL, túneles Cloudflare Zero Trust y cuatro capas activas de ciberseguridad.",
+      "descripcion": "Operar un servidor dedicado en Proxmox brinda soberanía total sobre los datos y costos predecibles a largo plazo.\n\nCombinando contenedores aislados, encabezados CSP estrictos, protección contra fuerza bruta sobre IP real de Cloudflare y autenticación de doble factor (2FA TOTP) para administradores, logramos entornos listos para producción sin exponer puertos innecesarios.\n\nAdemás, la optimización multimedia con compresión H.264 y faststart asegura cargas inmediatas desde redes móviles.",
+      "estado": "publicado",
+      "fecha_publicacion": "2026-12-17T16:42:42.805Z",
+      "creado": "2026-12-25T16:42:42.815Z",
+      "actualizado": "2026-12-25T16:42:42.815Z",
+      "tipo": "articulo",
+      "numero": "Guía 03",
+      "categorias": [
+        2
+      ],
+      "etiquetas": [
+        4,
+        5
+      ],
+      "recursos": []
+    }
+  },
+  {
+    "model": "pagos.configuracionpago",
+    "pk": 1,
+    "fields": {
+      "stripe_activo": true,
+      "paypal_activo": true,
+      "zelle_activo": true,
+      "binance_activo": true,
+      "pago_movil_activo": true,
+      "transferencia_activo": true,
+      "ubii_activo": true,
+      "modo_sandbox": true,
+      "tasa_cambio_ves": "0.00",
+      "zelle_titular": "Impulso Digital Studio",
+      "zelle_correo": "pagos@impulsodigital.com.de",
+      "binance_id": "ImpulsoDigital-Pay",
+      "binance_red": "Binance Pay ID o USDT (TRC20 / BEP20)",
+      "pago_movil_banco": "Banesco / Mercantil",
+      "pago_movil_telefono": "0424-1337866",
+      "pago_movil_documento": "V-00000000",
+      "transferencia_banco": "Cuenta empresarial",
+      "transferencia_cuenta": "",
+      "transferencia_titular": "Impulso Digital",
+      "transferencia_documento": "",
+      "ubii_comercio": "Impulso Digital",
+      "ubii_identificador": "0424-1337866",
+      "ubii_nota": "Ubii App · Pago Móvil / Tarjeta / Link de pago",
+      "instrucciones_adicionales": "Todos los pagos quedan vinculados a tu folio de presupuesto. Los cobros con Stripe y PayPal se aprueban automáticamente; los pagos directos se verifican en menos de 2 horas hábiles tras adjuntar la referencia.",
+      "actualizado": "2026-12-25T17:30:02.207Z"
+    }
+  },
+  {
+    "model": "contacto.configuracionredes",
+    "pk": 1,
+    "fields": {
+      "whatsapp_numero": "",
+      "whatsapp_mensaje": "Hola, quiero información sobre sus servicios.",
+      "instagram": "@MAURICIO.ARGUINZONES",
+      "telegram": "t.me/Mauricio_Gomezz",
+      "facebook": "https://m.me/mauricio.arguinzoness",
+      "tiktok": "https://www.tiktok.com/@mauricio.j.arguinzones?_r=1&_t=ZS-9CX0NDeb4xs",
+      "linkedin": "https://www.linkedin.com/in/mauricio-arguinzones-099247434?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+      "youtube": "https://www.youtube.com/@mauricioarguinzones3411",
+      "x_twitter": "",
+      "correo_publico": "mauricioarguinzones63@gmail.com",
+      "actualizado": "2026-12-25T20:50:14.951Z"
+    }
+  }
+]

@@ -1,0 +1,46 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}{{ nombre_modulo }} | Panel{% endblock %}
+{% block meta_description %}Administra {{ nombre_modulo|lower }}.{% endblock %}
+{% block panel_heading %}{{ nombre_modulo }}{% endblock %}
+{% block breadcrumb_current %}{{ nombre_modulo }}{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading">
+    <div><p class="dash-eyebrow">Catálogo y biblioteca</p><h1>{{ nombre_modulo }}</h1><p>Busca, consulta y administra los registros de este módulo.</p></div>
+    <a class="panel-button panel-button-primary" href="{% url nuevo_url %}">Nuevo {{ nombre_modulo|lower }}</a>
+</section>
+<section class="panel-card" aria-labelledby="catalog-list-title">
+    <div class="panel-list-summary"><h2 id="catalog-list-title">Listado</h2><span>{{ page_obj.paginator.count }} resultado{{ page_obj.paginator.count|pluralize:"s" }}</span></div>
+    <form class="panel-filters panel-filters-compact" method="get" role="search">
+        <label><span>Buscar</span><input class="panel-form-control" type="search" name="q" value="{{ filtros.q }}" placeholder="Escribe para buscar"></label>
+        {% if estados_filtro %}<label><span>Estado</span><select class="panel-form-control" name="estado"><option value="">Todos</option>{% for value, label in estados_filtro %}<option value="{{ value }}"{% if estado_filtro == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+        {% for filtro in filtros_choices %}<label><span>{{ filtro.etiqueta }}</span><select class="panel-form-control" name="{{ filtro.nombre }}"><option value="">Todos</option>{% for value, label in filtro.opciones %}<option value="{{ value }}"{% if filtro.seleccionado == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endfor %}
+        {% if categorias_filtro %}<label><span>Categoría</span><select class="panel-form-control" name="categoria"><option value="">Todas</option>{% for categoria in categorias_filtro %}<option value="{{ categoria.slug }}"{% if categoria_filtro == categoria.slug %} selected{% endif %}>{{ categoria.nombre }}</option>{% endfor %}</select></label>{% endif %}
+        <label><span>Ordenar</span><select class="panel-form-control" name="orden">
+            {% for value, label in ordenes %}<option value="{{ value }}"{% if filtros.orden == value or not filtros.orden and orden_predeterminado == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></label>
+        <div class="panel-filter-actions"><button class="panel-button panel-button-secondary" type="submit">Aplicar</button>{% if filtros.q or filtros.estado or filtros.orden or filtros.categoria or filtros.estilo %}<a href="{% url seccion_url %}">Limpiar</a>{% endif %}</div>
+    </form>
+    {% if filas %}
+        <div class="panel-table-scroll">
+            <table class="panel-table">
+                <thead><tr><th scope="col">Nombre</th>{% if campo_estado %}<th scope="col">Estado</th>{% endif %}{% for columna in columnas %}<th scope="col">{{ columna.0 }}</th>{% endfor %}<th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+                <tbody>
+                    {% for fila in filas %}
+                        <tr>
+                            <th scope="row"><a class="panel-table-title" href="{{ fila.url }}">{{ fila.titulo }}</a>{% if fila.subtitulo %}<span class="panel-table-subtitle">{{ fila.subtitulo|truncatechars:120 }}</span>{% endif %}</th>
+                            {% if campo_estado %}<td><span class="panel-status{% if fila.estado == 'Archivado' %} panel-status-archivado{% endif %}">{{ fila.estado }}</span></td>{% endif %}
+                            {% for celda in fila.celdas %}<td>{{ celda }}</td>{% endfor %}
+                            <td><a class="panel-table-action" href="{{ fila.url }}">Consultar <span aria-hidden="true">↗</span></a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if is_paginated %}<nav class="panel-pagination" aria-label="Paginación"><span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}{% if page_obj.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}</div></nav>{% endif %}
+    {% else %}
+        <div class="panel-empty" role="status"><span aria-hidden="true">—</span>{% if filtros.q %}<h2>No hay registros con esa búsqueda</h2><p>Cambia el término o limpia la búsqueda para volver a ver todos los registros.</p><a class="panel-button panel-button-secondary" href="{% url seccion_url %}">Limpiar búsqueda</a>{% else %}<h2>Aún no hay registros</h2><p>Cuando añadas un {{ nombre_modulo|lower }}, aparecerá en esta lista.</p><a class="panel-button panel-button-primary" href="{% url nuevo_url %}">Crear {{ nombre_modulo|lower }}</a>{% endif %}</div>
+    {% endif %}
+</section>
+{% endblock %}

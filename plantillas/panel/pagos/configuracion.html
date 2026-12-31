@@ -1,0 +1,80 @@
+{% extends "panel/base_panel.html" %}
+{% load static %}
+
+{% block title %}Configuración de pasarela | Panel Impulso Digital{% endblock %}
+{% block breadcrumb_current %}Configuración de pagos{% endblock %}
+{% block panel_heading %}Configurar pagos{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/pagos.css' %}?v=1">
+{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading">
+    <div>
+        <p class="dash-eyebrow">Pasarela híbrida · Impulso Digital</p>
+        <h1>Cuentas y métodos de cobro</h1>
+        <p>Activa o desactiva pasarelas y actualiza tus cuentas receptoras de Zelle, Binance, Pago Móvil, Transferencia y Ubii Pagos.</p>
+    </div>
+    <div class="panel-heading-actions">
+        <a class="panel-button panel-button-secondary" href="{% url 'panel:pagos' %}">← Volver a pagos</a>
+    </div>
+</section>
+<div style="display:grid;gap:1.25rem;">
+
+    <div class="pay-sandbox-banner">
+        <strong>Estado de credenciales automáticas (.env):</strong>
+        Stripe: <strong>{% if stripe_live %}Conectado (Live/API){% else %}Sin clave — usando Sandbox{% endif %}</strong> ·
+        PayPal: <strong>{% if paypal_live %}Conectado (API v2){% else %}Sin clave — usando Sandbox{% endif %}</strong>.
+        Las llaves secretas se colocan únicamente en variables de entorno (<code>.env</code>); aquí editas tus cuentas públicas de cobro y métodos visibles.
+    </div>
+
+    <form method="post" class="pay-card" style="display:grid;gap:1.1rem;">
+        {% csrf_token %}
+        <h2 style="margin:0;font-size:1.05rem;color:#0e3a2f;">1. Métodos habilitados y tasa referencial</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.75rem;">
+            <label style="display:flex;align-items:center;gap:0.5rem;">{{ form.stripe_activo }} <span>Stripe (Tarjetas / Apple Pay)</span></label>
+            <label style="display:flex;align-items:center;gap:0.5rem;">{{ form.paypal_activo }} <span>PayPal (USD)</span></label>
+            <label style="display:flex;align-items:center;gap:0.5rem;">{{ form.zelle_activo }} <span>Zelle (USD)</span></label>
+            <label style="display:flex;align-items:center;gap:0.5rem;">{{ form.binance_activo }} <span>Binance Pay / USDT</span></label>
+            <label style="display:flex;align-items:center;gap:0.5rem;">{{ form.pago_movil_activo }} <span>Pago Móvil (Bs.)</span></label>
+            <label style="display:flex;align-items:center;gap:0.5rem;">{{ form.transferencia_activo }} <span>Transferencia bancaria</span></label>
+            <label style="display:flex;align-items:center;gap:0.5rem;">{{ form.ubii_activo }} <span>Ubii Pagos / Ubii App</span></label>
+            <label style="display:flex;align-items:center;gap:0.5rem;">{{ form.modo_sandbox }} <span>Permitir simulador Sandbox</span></label>
+        </div>
+
+        <div class="pay-field" style="max-width:320px;">
+            <label for="id_tasa_cambio_ves">{{ form.tasa_cambio_ves.label }}</label>
+            {{ form.tasa_cambio_ves }}
+        </div>
+
+        <h2 style="margin:0.5rem 0 0;font-size:1.05rem;color:#0e3a2f;">2. Cuentas receptoras (Zelle, Binance, Pago Móvil, Transferencia y Ubii Pagos)</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.9rem;">
+            <div class="pay-field"><label for="id_zelle_titular">{{ form.zelle_titular.label }}</label>{{ form.zelle_titular }}</div>
+            <div class="pay-field"><label for="id_zelle_correo">{{ form.zelle_correo.label }}</label>{{ form.zelle_correo }}</div>
+            <div class="pay-field"><label for="id_binance_id">{{ form.binance_id.label }}</label>{{ form.binance_id }}</div>
+            <div class="pay-field"><label for="id_binance_red">{{ form.binance_red.label }}</label>{{ form.binance_red }}</div>
+            <div class="pay-field"><label for="id_pago_movil_banco">{{ form.pago_movil_banco.label }}</label>{{ form.pago_movil_banco }}</div>
+            <div class="pay-field"><label for="id_pago_movil_telefono">{{ form.pago_movil_telefono.label }}</label>{{ form.pago_movil_telefono }}</div>
+            <div class="pay-field"><label for="id_pago_movil_documento">{{ form.pago_movil_documento.label }}</label>{{ form.pago_movil_documento }}</div>
+            <div class="pay-field"><label for="id_transferencia_banco">{{ form.transferencia_banco.label }}</label>{{ form.transferencia_banco }}</div>
+            <div class="pay-field"><label for="id_transferencia_titular">{{ form.transferencia_titular.label }}</label>{{ form.transferencia_titular }}</div>
+            <div class="pay-field"><label for="id_transferencia_cuenta">{{ form.transferencia_cuenta.label }}</label>{{ form.transferencia_cuenta }}</div>
+            <div class="pay-field"><label for="id_transferencia_documento">{{ form.transferencia_documento.label }}</label>{{ form.transferencia_documento }}</div>
+            <div class="pay-field"><label for="id_ubii_comercio">{{ form.ubii_comercio.label }}</label>{{ form.ubii_comercio }}</div>
+            <div class="pay-field"><label for="id_ubii_identificador">{{ form.ubii_identificador.label }}</label>{{ form.ubii_identificador }}</div>
+            <div class="pay-field"><label for="id_ubii_nota">{{ form.ubii_nota.label }}</label>{{ form.ubii_nota }}</div>
+        </div>
+
+        <div class="pay-field">
+            <label for="id_instrucciones_adicionales">{{ form.instrucciones_adicionales.label }}</label>
+            {{ form.instrucciones_adicionales }}
+        </div>
+
+        <div>
+            <button class="pay-btn-primary" type="submit">Guardar configuración de pasarela</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

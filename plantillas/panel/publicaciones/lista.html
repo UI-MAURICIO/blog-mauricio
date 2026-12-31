@@ -1,0 +1,106 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Publicaciones y revistas | Panel{% endblock %}
+{% block meta_description %}Administra artículos y revistas.{% endblock %}
+{% block panel_heading %}Publicaciones y revistas{% endblock %}
+{% block breadcrumb_current %}Publicaciones y revistas{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading">
+    <div>
+        <p class="dash-eyebrow">Contenido editorial</p>
+        <h1>Publicaciones y revistas</h1>
+        <p>Busca, revisa y administra los artículos y números de revista.</p>
+    </div>
+    <a class="panel-button panel-button-primary" href="{% url 'panel:publicacion_nueva' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Nueva publicación
+    </a>
+</section>
+
+<section class="panel-card" aria-labelledby="publication-list-title">
+    <div class="panel-list-summary">
+        <h2 id="publication-list-title">Biblioteca editorial</h2>
+        <span>{{ page_obj.paginator.count }} resultado{{ page_obj.paginator.count|pluralize:"s" }}</span>
+    </div>
+    <form class="panel-filters" method="get" role="search">
+        <label>
+            <span>Buscar</span>
+            <input class="panel-form-control" type="search" name="q" value="{{ filtros.q }}" placeholder="Título, resumen o descripción">
+        </label>
+        <label>
+            <span>Tipo</span>
+            <select class="panel-form-control" name="tipo">
+                <option value="">Todos</option>
+                {% for value, label in tipos %}<option value="{{ value }}"{% if filtros.tipo == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>
+            <span>Estado</span>
+            <select class="panel-form-control" name="estado">
+                <option value="">Todos</option>
+                {% for value, label in estados %}<option value="{{ value }}"{% if filtros.estado == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>
+            <span>Ordenar</span>
+            <select class="panel-form-control" name="orden">
+                <option value="recientes"{% if filtros.orden == "recientes" or not filtros.orden %} selected{% endif %}>Más recientes</option>
+                <option value="antiguos"{% if filtros.orden == "antiguos" %} selected{% endif %}>Más antiguos</option>
+                <option value="titulo"{% if filtros.orden == "titulo" %} selected{% endif %}>Título A–Z</option>
+                <option value="publicacion"{% if filtros.orden == "publicacion" %} selected{% endif %}>Fecha de publicación</option>
+            </select>
+        </label>
+        <div class="panel-filter-actions">
+            <button class="panel-button panel-button-secondary" type="submit">Aplicar filtros</button>
+            {% if filtros.q or filtros.tipo or filtros.estado or filtros.orden %}<a href="{% url 'panel:publicaciones' %}">Limpiar</a>{% endif %}
+        </div>
+    </form>
+
+    {% if publicaciones %}
+        <div class="panel-table-scroll">
+            <table class="panel-table">
+                <thead>
+                    <tr><th scope="col">Título</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col">Fecha</th><th scope="col"><span class="sr-only">Acciones</span></th></tr>
+                </thead>
+                <tbody>
+                    {% for publicacion in publicaciones %}
+                        <tr>
+                            <th scope="row">
+                                <a class="panel-table-title" href="{% url 'panel:publicacion_detalle' publicacion.pk %}">{{ publicacion.titulo }}</a>
+                                <span class="panel-table-subtitle">{{ publicacion.resumen|default:"Sin resumen" }}</span>
+                            </th>
+                            <td>{{ publicacion.get_tipo_display }}{% if publicacion.numero %}<span class="panel-table-subtitle">N.º {{ publicacion.numero }}</span>{% endif %}</td>
+                            <td><span class="panel-status panel-status-{{ publicacion.estado }}">{{ publicacion.get_estado_display }}</span></td>
+                            <td>{% if publicacion.fecha_publicacion %}<time datetime="{{ publicacion.fecha_publicacion|date:'c' }}">{{ publicacion.fecha_publicacion|date:"d/m/Y" }}</time>{% else %}<span class="panel-table-subtitle">Sin fecha</span>{% endif %}</td>
+                            <td><a class="panel-table-action" href="{% url 'panel:publicacion_detalle' publicacion.pk %}">Consultar <span aria-hidden="true">↗</span></a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if is_paginated %}
+            <nav class="panel-pagination" aria-label="Paginación de publicaciones">
+                <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                <div>
+                    {% if page_obj.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+                    {% if page_obj.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}
+                </div>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="panel-empty" role="status">
+            <span aria-hidden="true">—</span>
+            {% if filtros.q or filtros.tipo or filtros.estado %}
+                <h2>No hay resultados para esos filtros</h2>
+                <p>Prueba con otros términos o limpia los filtros para ver todas las publicaciones.</p>
+                <a class="panel-button panel-button-secondary" href="{% url 'panel:publicaciones' %}">Limpiar filtros</a>
+            {% else %}
+                <h2>Aún no hay publicaciones</h2>
+                <p>Crea el primer artículo o número de revista para iniciar la biblioteca editorial.</p>
+                <a class="panel-button panel-button-primary" href="{% url 'panel:publicacion_nueva' %}">Crear publicación</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

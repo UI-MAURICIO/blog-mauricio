@@ -1,0 +1,24 @@
+<article class="container article-layout">
+    <a class="back-link" href="{{ lista_url }}">← Volver a {{ seccion }}</a>
+    <header class="article-header">
+        <p class="eyebrow">{{ tipo_contenido }}</p>
+        <h1>{{ contenido.titulo }}</h1>
+        {% if contenido.resumen %}<p class="article-lede">{{ contenido.resumen }}</p>{% endif %}
+        <p class="article-meta">
+            {% if contenido.fecha_publicacion %}<time datetime="{{ contenido.fecha_publicacion|date:'c' }}">{{ contenido.fecha_publicacion|date:"j F Y" }}</time>{% endif %}
+            {% for categoria in contenido.categorias.all %}<span>{{ categoria.nombre }}</span>{% endfor %}
+        </p>
+    </header>
+    <div class="article-body">{{ contenido.descripcion|linebreaks }}</div>
+    {% if contenido.recursos.all %}
+        <section class="resource-list" aria-labelledby="recursos-heading">
+            <h2 id="recursos-heading">Recursos</h2>
+            {% for recurso in contenido.recursos.all %}
+                <a href="{{ recurso.archivo.url }}">{{ recurso.texto_alternativo|default:recurso.nombre }} <span aria-hidden="true">↗</span></a>
+            {% endfor %}
+        </section>
+    {% endif %}
+    {% if contenido.etiquetas.all %}
+        <div class="tag-list article-tags">{% for etiqueta in contenido.etiquetas.all %}<span>{{ etiqueta.nombre }}</span>{% endfor %}</div>
+    {% endif %}
+</article>

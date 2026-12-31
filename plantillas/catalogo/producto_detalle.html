@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ producto.nombre }} — Impulso Digital{% endblock %}
+{% block meta_description %}{{ producto.resumen|truncatechars:155 }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ producto.nombre }} — Impulso Digital{% endblock %}
+{% block og_description %}{{ producto.resumen|truncatechars:155 }}{% endblock %}
+{% block twitter_title %}{{ producto.nombre|truncatechars:65 }} — Impulso Digital{% endblock %}
+{% block twitter_description %}{{ producto.resumen|truncatechars:155 }}{% endblock %}
+
+{% block extra_structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Product",
+            "name": "{{ producto.nombre|escapejs }}",
+            "description": "{{ producto.resumen|default:producto.descripcion|striptags|truncatechars:160|escapejs }}",
+            "url": "{{ seo_canonical_url }}",
+            "image": "{% if producto.imagen %}{{ seo_site_url }}{{ producto.imagen.archivo.url }}{% else %}{{ seo_og_image_url }}{% endif %}",
+            "brand": {"@type": "Brand", "name": "Impulso Digital"},
+            "offers": {
+                "@type": "Offer",
+                "price": "{{ producto.precio_usd|floatformat:'2u' }}",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+                "url": "{{ seo_canonical_url }}"
+            }
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Inicio", "item": "{{ seo_site_url }}/"},
+                {"@type": "ListItem", "position": 2, "name": "Catálogo", "item": "{{ seo_site_url }}/catalogo/"},
+                {"@type": "ListItem", "position": 3, "name": "{{ producto.nombre|escapejs }}", "item": "{{ seo_canonical_url }}"}
+            ]
+        }
+    ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section
+    class="product-detail container"
+    data-product-card
+    data-product-id="producto:{{ producto.slug }}"
+    data-product-slug="{{ producto.slug }}"
+    data-item-type="producto"
+    data-product-name="{{ producto.nombre }}"
+    data-item-price="{{ producto.precio_usd|floatformat:'2u' }}"
+    data-item-labor="{{ producto.mano_obra_usd|floatformat:'2u' }}"
+    data-item-billing="{{ producto.get_modelo_cobro_display }}"
+    data-product-url="{{ producto.get_absolute_url }}"
+    data-product-image="{% if producto.imagen %}{{ producto.imagen.archivo.url }}{% elif producto.estilo == 'systems' %}{% static 'images/systems-dashboard.svg' %}{% elif producto.estilo == 'label' %}{% static 'images/vintage-label.svg' %}{% elif producto.estilo == 'digital' %}{% static 'images/digital-catalog.svg' %}{% else %}{% static 'images/packaging-system.svg' %}{% endif %}"
+>
+    <nav class="breadcrumbs" aria-label="Migas de pan">
+        {% for texto, url in migas %}<a href="{{ url }}">{{ texto }}</a><span>/</span>{% endfor %}
+        <span aria-current="page">{{ producto.nombre }}</span>
+    </nav>
+    <div class="product-detail-grid">
+        <div class="product-detail-visual" data-reveal>
+            <button class="lightbox-trigger" type="button" data-lightbox data-testid="product-image" aria-label="Ampliar imagen de {{ producto.nombre }}">
+                {% include "componentes/imagen_producto.html" with producto=producto %}
+                <span>Ampliar imagen <span aria-hidden="true">↗</span></span>
+            </button>
+            {% if producto.galeria.all %}
+                <div class="product-gallery" aria-label="Galería de {{ producto.nombre }}">
+                    {% for recurso in producto.galeria.all %}
+                        {% if recurso.archivo %}
+                        <button class="gallery-thumb" type="button" data-lightbox aria-label="Ampliar {{ recurso.texto_alternativo|default:recurso.nombre }}">
+                            <img src="{{ recurso.archivo.url }}" alt="{{ recurso.texto_alternativo|default:recurso.nombre }}" loading="lazy">
+                        </button>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <p class="image-caption">IMPULSO DIGITAL · {{ producto.get_estilo_display|upper }}</p>
+        </div>
+        <div class="product-detail-copy">
+            <p class="eyebrow">{{ producto.categoria.nombre|default:"Diseño & sistemas" }} · 01 — {{ producto.pk|stringformat:"02d" }}</p>
+            <h1 class="editorial-heading">{{ producto.nombre }}</h1>
+            <p class="product-detail-lede">{{ producto.resumen }}</p>
+            <p class="product-detail-price">{% if producto.precio_desde %}${{ producto.precio_desde|floatformat:"2u" }} USD{% else %}Propuesta a medida{% endif %}</p>
+            <p class="price-note">
+                {% if producto.precio_desde %}
+                    Modelo: <strong>{{ producto.get_modelo_cobro_display }}</strong> · Mano de obra base estimada: <strong>${{ producto.mano_obra_usd|floatformat:"2u" }} USD</strong>. Puedes combinarlo con servicios en el carrito para armar tu presupuesto completo.
+                {% else %}
+                    Definimos inversión y calendario tras entender tu alcance. Sin sorpresas.
+                {% endif %}
+            </p>
+            <button class="button button-dark product-detail-add" type="button" data-cart-add data-testid="sticky-add-to-cart">Añadir a mi selección <span aria-hidden="true">+</span></button>
+            <p style="margin: 0.75rem 0 0;">
+                <a class="text-link" href="{% if user.is_authenticated and not user.is_staff and not user.is_superuser %}{% url 'usuarios:mensaje_nuevo' %}?producto={{ producto.slug }}{% else %}{% url 'contacto:formulario' %}?producto={{ producto.slug }}{% endif %}">
+                    Consultar sobre esta solución <span>↗</span>
+                </a>
+            </p>
+            <div class="detail-highlights"><span>↗ Alcance definido juntos</span><span>↗ Plazos y presupuesto claros</span><span>↗ Acompañamiento del estudio</span></div>
+            <details class="product-accordion"><summary>Qué incluye <span>+</span></summary><div>{{ producto.descripcion|linebreaks }}</div></details>
+            <details class="product-accordion"><summary>Cómo lo hacemos <span>+</span></summary><div><p>Primero conversamos sobre el reto. Después definimos entregables, plazos y presupuesto antes de empezar a construir.</p></div></details>
+        </div>
+    </div>
+    <div class="sticky-buy-bar">
+        <div class="container sticky-buy-inner"><span>{{ producto.nombre }}</span><button class="button button-dark" type="button" data-cart-add>Añadir a mi selección <span aria-hidden="true">+</span></button></div>
+    </div>
+</section>
+{% endblock %}

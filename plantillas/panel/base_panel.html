@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body_class %} is-control-panel{% endblock %}
+{% block site_messages %}{% endblock %}
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/panel.css' %}?v=8">
+{% endblock %}
+{% block extra_scripts %}
+    {{ block.super }}
+    <script src="{% static 'js/panel.js' %}?v=5" defer></script>
+{% endblock %}
+{% block content %}
+<div class="dash-layout" data-panel-layout>
+    <button class="panel-sidebar-backdrop" type="button" data-panel-close aria-label="Cerrar navegación"></button>
+    <aside class="dash-sidebar" id="panel-navigation" aria-label="Navegación del panel">
+        <a class="dash-brand" href="{% url 'panel:inicio' %}">
+            <span class="dash-brand-mark" aria-hidden="true"><img src="{% static 'images/logo-mauricio.jpeg' %}?v=3" alt="Logo de Impulso Digital"></span>
+            <span><strong>Impulso Digital</strong><small>Panel privado</small></span>
+        </a>
+        <button class="panel-sidebar-close" type="button" data-panel-close aria-label="Cerrar menú">×</button>
+        <p class="dash-nav-label">Espacio de trabajo</p>
+        <nav class="dash-nav">
+            <a class="{% if request.resolver_match.url_name == 'inicio' %}is-current{% endif %}" href="{% url 'panel:inicio' %}"{% if request.resolver_match.url_name == 'inicio' %} aria-current="page"{% endif %} title="Resumen general">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Resumen general</span>
+            </a>
+            {% if perms.publicaciones.view_publicacion %}
+            <a class="{% if request.resolver_match.url_name|slice:':11' == 'publicacion' %}is-current{% endif %}" href="{% url 'panel:publicaciones' %}"{% if request.resolver_match.url_name|slice:':11' == 'publicacion' %} aria-current="page"{% endif %} title="Publicaciones y revistas">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 4.5v17M9 7h7M9 11h7"/></svg>
+                <span>Publicaciones y revistas</span>
+            </a>
+            {% endif %}
+            {% if perms.proyectos.view_proyecto %}
+            <a class="{% if request.resolver_match.url_name|slice:':8' == 'proyecto' %}is-current{% endif %}" href="{% url 'panel:proyectos' %}"{% if request.resolver_match.url_name|slice:':8' == 'proyecto' %} aria-current="page"{% endif %} title="Proyectos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>
+                <span>Proyectos</span>
+            </a>
+            {% endif %}
+            {% if perms.servicios.view_servicio %}
+            <a class="{% if request.resolver_match.url_name|slice:':7' == 'servicio' %}is-current{% endif %}" href="{% url 'panel:servicios' %}"{% if request.resolver_match.url_name|slice:':7' == 'servicio' %} aria-current="page"{% endif %} title="Servicios">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M6 14l4-4 3 3 5-7"/><path d="M15 6h3v3"/></svg>
+                <span>Servicios</span>
+            </a>
+            {% endif %}
+            {% if perms.catalogo.view_producto %}
+            <a class="{% if request.resolver_match.url_name|slice:':17' == 'catalogo_producto' %}is-current{% endif %}" href="{% url 'panel:catalogo_productos' %}"{% if request.resolver_match.url_name|slice:':17' == 'catalogo_producto' %} aria-current="page"{% endif %} title="Catálogo y productos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5v10l-9 5-9-5z"/><path d="m3 8 9 5 9-5M12 13v10"/></svg>
+                <span>Catálogo y productos</span>
+            </a>
+            {% endif %}
+            {% if perms.catalogo.view_categoria %}
+            <a class="{% if request.resolver_match.url_name|slice:':18' == 'catalogo_categoria' %}is-current{% endif %}" href="{% url 'panel:catalogo_categorias' %}"{% if request.resolver_match.url_name|slice:':18' == 'catalogo_categoria' %} aria-current="page"{% endif %} title="Categorías">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 13 20 3 10V3h7z"/><circle cx="7.5" cy="7.5" r="1"/></svg>
+                <span>Categorías</span>
+            </a>
+            {% endif %}
+            {% if perms.catalogo.view_etiqueta %}
+            <a class="{% if request.resolver_match.url_name|slice:':17' == 'catalogo_etiqueta' %}is-current{% endif %}" href="{% url 'panel:catalogo_etiquetas' %}"{% if request.resolver_match.url_name|slice:':17' == 'catalogo_etiqueta' %} aria-current="page"{% endif %} title="Etiquetas">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 13 20 3 10V3h7z"/><circle cx="7.5" cy="7.5" r="1"/></svg>
+                <span>Etiquetas</span>
+            </a>
+            {% endif %}
+            {% if perms.catalogo.view_recurso %}
+            <a class="{% if request.resolver_match.url_name|slice:':16' == 'catalogo_recurso' %}is-current{% endif %}" href="{% url 'panel:catalogo_recursos' %}"{% if request.resolver_match.url_name|slice:':16' == 'catalogo_recurso' %} aria-current="page"{% endif %} title="Recursos multimedia">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+                <span>Recursos multimedia</span>
+            </a>
+            {% endif %}
+            {% if perms.contacto.view_mensajecontacto %}
+            <a class="{% if request.resolver_match.url_name|slice:':7' == 'mensaje' or request.resolver_match.url_name == 'mensajes_contacto' %}is-current{% endif %}" href="{% url 'panel:mensajes_contacto' %}"{% if request.resolver_match.url_name|slice:':7' == 'mensaje' or request.resolver_match.url_name == 'mensajes_contacto' %} aria-current="page"{% endif %} title="Mensajes de contacto">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H8l-4 4z"/><path d="M8 9h8M8 13h5"/></svg>
+                <span>Contacto</span>
+                <small class="panel-nav-count">{{ panel_mensajes_pendientes|default:0 }}</small>
+            </a>
+            {% endif %}
+            {% if perms.pagos.view_pago %}
+            <a class="{% if request.resolver_match.url_name|slice:':4' == 'pago' %}is-current{% endif %}" href="{% url 'panel:pagos' %}"{% if request.resolver_match.url_name|slice:':4' == 'pago' %} aria-current="page"{% endif %} title="Pasarela de pagos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+                <span>Pasarela de pagos</span>
+                <small class="panel-nav-count">{{ panel_pagos_pendientes|default:0 }}</small>
+            </a>
+            {% endif %}
+            {% if perms.contacto.view_mensajecontacto or perms.contacto.change_configuracionredes %}
+            <a class="{% if request.resolver_match.url_name == 'notificaciones_movil' %}is-current{% endif %}" href="{% url 'panel:notificaciones_movil' %}"{% if request.resolver_match.url_name == 'notificaciones_movil' %} aria-current="page"{% endif %} title="Alertas al teléfono y WhatsApp">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Alertas móvil / WA</span>
+            </a>
+            {% endif %}
+            {% if request.user.is_superuser %}
+            <a class="{% if request.resolver_match.url_name|slice:':7' == 'usuario' or request.resolver_match.url_name|slice:':5' == 'grupo' or request.resolver_match.url_name == 'grupos' or request.resolver_match.url_name == 'permisos_catalogo' %}is-current{% endif %}" href="{% url 'panel:usuarios' %}"{% if request.resolver_match.url_name|slice:':7' == 'usuario' or request.resolver_match.url_name|slice:':5' == 'grupo' or request.resolver_match.url_name == 'grupos' or request.resolver_match.url_name == 'permisos_catalogo' %} aria-current="page"{% endif %} title="Usuarios y permisos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.6v1"/></svg>
+                <span>Usuarios y permisos</span>
+            </a>
+            {% endif %}
+            <a class="{% if request.resolver_match.url_name == 'seguridad_2fa' %}is-current{% endif %}" href="{% url 'panel:seguridad_2fa' %}"{% if request.resolver_match.url_name == 'seguridad_2fa' %} aria-current="page"{% endif %} title="Seguridad 2FA">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>Seguridad 2FA</span>
+            </a>
+            <a class="{% if request.resolver_match.url_name == 'documentacion' %}is-current{% endif %}" href="{% url 'panel:documentacion' %}"{% if request.resolver_match.url_name == 'documentacion' %} aria-current="page"{% endif %} title="Guías del sistema">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5A6.5 6.5 0 0 0 4 5v13a6.5 6.5 0 0 1 8 1.5m0-13A6.5 6.5 0 0 1 20 5v13a6.5 6.5 0 0 0-8 1.5m0-13v13"/></svg>
+                <span>Guías del sistema</span>
+            </a>
+        </nav>
+        <div class="dash-sidebar-footer">
+            <a href="{% url 'inicio:principal' %}"><span>Volver al sitio</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+            <form class="dash-logout-form" method="post" action="{% url 'panel:logout' %}">
+                {% csrf_token %}
+                <button class="dash-logout-button" type="submit" title="Cerrar sesión">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+                    <span>Cerrar sesión</span>
+                    <svg class="panel-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="dash-main">
+        <header class="dash-topbar" data-panel-topbar>
+            <div class="dash-topbar-title">
+                <button class="panel-menu-toggle" type="button" data-panel-toggle aria-expanded="true" aria-controls="panel-navigation" aria-label="Contraer navegación">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div>
+                    <nav class="panel-breadcrumbs" aria-label="Ruta de navegación">
+                        <a href="{% url 'panel:inicio' %}">Panel</a><span aria-hidden="true">/</span><span>{% block breadcrumb_current %}Resumen{% endblock %}</span>
+                    </nav>
+                    <strong>{% block panel_heading %}Centro de control{% endblock %}</strong>
+                </div>
+            </div>
+            <form class="panel-global-search" method="get" action="{% url 'panel:publicaciones' %}" role="search">
+                <label class="sr-only" for="panel-search">Buscar publicaciones y revistas</label>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+                <input id="panel-search" type="search" name="q" placeholder="Buscar publicaciones…" value="{% if request.resolver_match.url_name|slice:':11' == 'publicacion' %}{{ request.GET.q }}{% endif %}">
+                <button type="submit">Buscar</button>
+            </form>
+            <div class="panel-topbar-actions">
+                {% if perms.contacto.view_mensajecontacto %}
+                <a class="panel-notifications" href="{% url 'panel:mensajes_contacto' %}?estado=nuevo" aria-label="{{ panel_mensajes_pendientes|default:0 }} mensajes nuevos">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+                    <span>{{ panel_mensajes_pendientes|default:0 }}</span>
+                </a>
+                {% endif %}
+                <div class="dash-account">
+                    <span class="dash-avatar" aria-hidden="true">{{ request.user.get_short_name|default:request.user.username|slice:":2"|upper }}</span>
+                    <span><small>{{ panel_rol_etiqueta|default:"Sesión privada" }}</small><strong>{{ request.user.get_full_name|default:request.user.username }}</strong></span>
+                    <a href="{% url 'admin:index' %}"><span>Administración</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+                </div>
+            </div>
+            <span class="panel-topbar-progress" aria-hidden="true"></span>
+        </header>
+
+        <div class="dash-content">
+            {% if messages %}
+                <div class="panel-message-stack" aria-live="polite">
+                    {% for message in messages %}<p class="panel-message panel-message-{{ message.tags }}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</p>{% endfor %}
+                </div>
+            {% endif %}
+            {% block panel_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

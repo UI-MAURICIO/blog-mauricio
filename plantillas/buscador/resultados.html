@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar | Impulso Digital{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+    <div class="container">
+        <p class="eyebrow">Explora el portal</p>
+        <h1>Buscar contenido</h1>
+        <p>Encuentra productos, publicaciones, proyectos y servicios por tema, categoría o etiqueta.</p>
+    </div>
+</section>
+<section class="section container">
+    <form class="filter-form search-form" method="get">
+        {% for field in form %}
+            <label>{{ field.label }}{{ field }}
+                {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </label>
+        {% endfor %}
+        <button class="button button-primary" type="submit">Buscar</button>
+    </form>
+    {% if request.GET %}<p class="result-count">{{ pagina.paginator.count }} resultado{{ pagina.paginator.count|pluralize:"s" }}</p>{% endif %}
+    {% if resultados %}
+        <div class="content-grid">
+            {% for resultado in resultados %}
+                {% if resultado.clase == "producto" %}
+                    {% include "componentes/tarjeta_producto.html" with producto=resultado.objeto %}
+                {% else %}
+                    {% include "componentes/tarjeta_contenido.html" with item=resultado.objeto etiqueta=resultado.clase %}
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% include "componentes/paginacion.html" with page_obj=pagina is_paginated=pagina.has_other_pages %}
+    {% elif request.GET %}
+        <div class="empty-state"><h2>Sin resultados</h2><p>Prueba con otros términos o filtros.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

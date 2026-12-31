@@ -1,0 +1,52 @@
+{% load static %}
+{% if preguntas_frecuentes %}
+<section class="faq-section container" aria-labelledby="faq-heading-{{ faq_id|default:'general' }}">
+    <div class="faq-header">
+        <div>
+            <p class="eyebrow">Preguntas frecuentes</p>
+            <h2 id="faq-heading-{{ faq_id|default:'general' }}">Respuestas rápidas antes de escribirnos</h2>
+        </div>
+        <div class="faq-header-actions">
+            {% if studio_whatsapp_url %}
+                <a class="button button-secondary" href="{{ studio_whatsapp_url }}" target="_blank" rel="noopener noreferrer">
+                    Escribir por WhatsApp <span aria-hidden="true">↗</span>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="faq-list">
+        {% for faq in preguntas_frecuentes %}
+            <details class="faq-item"{% if forloop.first %} open{% endif %}>
+                <summary>
+                    <span>
+                        <small class="faq-cat">{{ faq.categoria }}</small>
+                        <strong>{{ faq.pregunta }}</strong>
+                    </span>
+                    <span class="faq-toggle" aria-hidden="true">+</span>
+                </summary>
+                <div class="faq-answer">
+                    <p>{{ faq.respuesta }}</p>
+                </div>
+            </details>
+        {% endfor %}
+    </div>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {% for faq in preguntas_frecuentes %}
+            {
+                "@type": "Question",
+                "name": "{{ faq.pregunta|escapejs }}",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "{{ faq.respuesta|escapejs }}"
+                }
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    }
+    </script>
+</section>
+{% endif %}

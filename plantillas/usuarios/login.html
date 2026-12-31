@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Acceso de clientes | Impulso Digital{% endblock %}
+{% block meta_description %}Inicia sesión en tu espacio de cliente de Impulso Digital.{% endblock %}
+{% block body_class %} is-panel-login{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/cliente.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<section class="panel-login-page">
+    <video class="panel-login-video" autoplay muted loop playsinline preload="auto" data-login-video aria-hidden="true">
+        <source src="{% static 'videos/panel-login-bg.mp4' %}" type="video/mp4">
+    </video>
+    <div class="panel-login-shade" aria-hidden="true"></div>
+    <button class="panel-login-audio" type="button" data-login-audio aria-pressed="false">
+        <span data-login-audio-label>Activar audio</span>
+    </button>
+
+    <div class="container panel-login-layout client-auth-layout">
+        <div class="panel-login-intro">
+            <p class="eyebrow eyebrow-light">Impulso Digital · Espacio de clientes</p>
+            <h1>Tu canal directo con el estudio.</h1>
+            <p>Consulta tus cotizaciones en tiempo real, conversa con tu asesor y coordina entregas por plataforma, correo o WhatsApp.</p>
+            <ul class="client-auth-bullets">
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    <span>Chat comercial en tiempo real con acuse de lectura</span>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    <span>Solicitudes vinculadas al catálogo y precarga automática</span>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    <span>Seguimiento integrado por correo, WhatsApp y redes</span>
+                </li>
+            </ul>
+            <a class="client-back-link" href="{% url 'inicio:principal' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Volver al sitio principal</span>
+            </a>
+        </div>
+
+        <div class="panel-login-card">
+            <span class="panel-login-mark" aria-hidden="true"><img src="{% static 'images/logo-mauricio.jpeg' %}?v=3" alt=""></span>
+            <p class="eyebrow">Acceso de clientes</p>
+            <h2>Iniciar sesión</h2>
+            <p class="panel-login-help">Ingresa con tu usuario y contraseña para entrar a tu mensajería y solicitudes.</p>
+
+            {% if form.non_field_errors %}
+                <div class="panel-login-errors" role="alert">
+                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+            {% endif %}
+
+            <form class="panel-login-form" method="post">
+                {% csrf_token %}
+                {% if redirect_field_value %}
+                    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                {% endif %}
+                <div class="panel-login-field">
+                    {{ form.username.label_tag }}
+                    {{ form.username }}
+                    {% for error in form.username.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="panel-login-field">
+                    {{ form.password.label_tag }}
+                    {{ form.password }}
+                    {% for error in form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                </div>
+                <button class="client-auth-btn" type="submit">
+                    <span>Entrar a mi cuenta</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 17 17 7"/>
+                        <path d="M7 7h10v10"/>
+                    </svg>
+                </button>
+            </form>
+
+            <div class="client-auth-switch">
+                <span>¿Aún no tienes cuenta?</span>
+                <a href="{% url 'usuarios:registro' %}">
+                    <span>Crear cuenta de cliente</span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 17 17 7"/>
+                        <path d="M7 7h10v10"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+{{ block.super }}
+<script>
+(() => {
+    const video = document.querySelector("[data-login-video]");
+    const button = document.querySelector("[data-login-audio]");
+    const label = document.querySelector("[data-login-audio-label]");
+    if (!video || !button || !label) return;
+
+    let userMuted = false;
+
+    const syncButton = () => {
+        const audioOn = !video.muted;
+        button.setAttribute("aria-pressed", String(audioOn));
+        label.textContent = audioOn ? "Silenciar audio" : "Activar audio";
+    };
+
+    const unmuteOnFirstInteraction = (event) => {
+        if (userMuted || !video.muted) return;
+        if (event && button.contains(event.target)) return;
+        video.muted = false;
+        video.play().then(syncButton).catch(() => {
+            video.muted = true;
+            syncButton();
+        });
+    };
+
+    video.muted = false;
+    const initialPlay = video.play();
+    if (initialPlay && typeof initialPlay.catch === "function") {
+        initialPlay.then(syncButton).catch(() => {
+            video.muted = true;
+            syncButton();
+            video.play().catch(() => {});
+            document.addEventListener("pointerdown", unmuteOnFirstInteraction, { once: true });
+            document.addEventListener("keydown", unmuteOnFirstInteraction, { once: true });
+        });
+    } else {
+        syncButton();
+    }
+
+    button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (video.muted) {
+            userMuted = false;
+            video.muted = false;
+            video.play().then(syncButton).catch(() => {
+                video.muted = true;
+                syncButton();
+            });
+        } else {
+            userMuted = true;
+            video.muted = true;
+            syncButton();
+        }
+    });
+})();
+</script>
+{% endblock %}

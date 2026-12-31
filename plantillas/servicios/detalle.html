@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ servicio.titulo }} | Impulso Digital{% endblock %}
+{% block meta_description %}{{ servicio.resumen|default:servicio.descripcion|striptags|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ servicio.titulo }} | Impulso Digital{% endblock %}
+{% block og_description %}{{ servicio.resumen|default:servicio.descripcion|striptags|truncatechars:155 }}{% endblock %}
+{% block twitter_title %}{{ servicio.titulo|truncatechars:65 }} | Impulso Digital{% endblock %}
+{% block twitter_description %}{{ servicio.resumen|default:servicio.descripcion|striptags|truncatechars:155 }}{% endblock %}
+
+{% block extra_structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Service",
+            "name": "{{ servicio.titulo|escapejs }}",
+            "description": "{{ servicio.resumen|default:servicio.descripcion|striptags|truncatechars:160|escapejs }}",
+            "url": "{{ seo_canonical_url }}",
+            "provider": {"@id": "{{ seo_site_url }}/#organization"}{% if servicio.precio_desde %},
+            "offers": {
+                "@type": "Offer",
+                "price": "{{ servicio.precio_desde|floatformat:'2u' }}",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+                "url": "{{ seo_canonical_url }}"
+            }{% endif %}
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Inicio", "item": "{{ seo_site_url }}/"},
+                {"@type": "ListItem", "position": 2, "name": "Servicios", "item": "{{ seo_site_url }}/servicios/"},
+                {"@type": "ListItem", "position": 3, "name": "{{ servicio.titulo|escapejs }}", "item": "{{ seo_canonical_url }}"}
+            ]
+        }
+    ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+{% include "componentes/detalle_contenido.html" %}
+<section
+    class="container service-commercial-box"
+    data-product-card
+    data-product-id="servicio:{{ servicio.slug }}"
+    data-product-slug="{{ servicio.slug }}"
+    data-item-type="servicio"
+    data-product-name="{{ servicio.titulo }}"
+    data-item-price="{{ servicio.precio_usd|floatformat:'2u' }}"
+    data-item-labor="{{ servicio.mano_obra_usd|floatformat:'2u' }}"
+    data-item-billing="{{ servicio.get_modelo_cobro_display }}"
+    data-product-url="{{ servicio.get_absolute_url }}"
+    data-product-image="{% static 'images/systems-dashboard.svg' %}"
+>
+    <div class="service-commercial-info">
+        <span class="service-commercial-tag">Modalidad: <strong>{{ servicio.get_modalidad_display }}</strong> · {{ servicio.get_modelo_cobro_display }}</span>
+        <div class="service-commercial-prices">
+            <strong>{% if servicio.precio_desde %}${{ servicio.precio_desde|floatformat:"2u" }} USD{% else %}A medida{% endif %}</strong>
+            {% if servicio.precio_desde %}
+                <span>+ Mano de obra estimada: ${{ servicio.mano_obra_usd|floatformat:"2u" }} USD</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="service-commercial-actions">
+        <button class="button button-dark" type="button" data-cart-add data-testid="add-service-detail">
+            Sumar servicio al carrito <span aria-hidden="true">+</span>
+        </button>
+        {% if whatsapp_servicio_url %}
+            <a class="button button-whatsapp" href="{{ whatsapp_servicio_url }}" target="_blank" rel="noopener noreferrer">
+                Escribir por WhatsApp <span aria-hidden="true">↗</span>
+            </a>
+        {% endif %}
+        <a class="button button-secondary" href="{% url 'contacto:formulario' %}?asunto={{ 'Consulta: '|add:servicio.titulo|urlencode }}#presupuesto">
+            Consultar este servicio <span aria-hidden="true">↗</span>
+        </a>
+    </div>
+</section>
+{% include "componentes/faq_acordeon.html" with faq_id="servicio-detalle" %}
+{% endblock %}

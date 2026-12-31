@@ -1,0 +1,106 @@
+{% extends "panel/base_panel.html" %}
+{% load static %}
+
+{% block title %}Pasarela de pagos | Panel Impulso Digital{% endblock %}
+{% block breadcrumb_current %}Pasarela de pagos{% endblock %}
+{% block panel_heading %}Pasarela de pagos{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/pagos.css' %}?v=2">
+{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading">
+    <div>
+        <p class="dash-eyebrow">Cobros automáticos y verificados</p>
+        <h1>Pagos y conciliación</h1>
+        <p>
+            Stripe: <strong>{% if stripe_live %}Live{% else %}Sandbox{% endif %}</strong> ·
+            PayPal: <strong>{% if paypal_live %}Live{% else %}Sandbox{% endif %}</strong> ·
+            Métodos activos: <strong>{{ config_pago.metodos_activos|length }}</strong>
+        </p>
+    </div>
+    <div class="panel-heading-actions">
+        <a class="panel-button panel-button-primary" href="{% url 'panel:pagos_configuracion' %}">
+            <span>Configurar cuentas y métodos</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
+    </div>
+</section>
+
+<div style="display:grid;gap:1.25rem;">
+
+    <section class="pay-receipt-grid" style="margin-bottom:1.25rem;">
+        <div class="pay-receipt-box">
+            <dt>Total aprobado (USD)</dt>
+            <dd style="font-size:1.5rem;color:#0a6341;">${{ total_aprobado_usd|floatformat:"2u" }}</dd>
+        </div>
+        <div class="pay-receipt-box">
+            <dt>En revisión (USD)</dt>
+            <dd style="font-size:1.5rem;color:#8a5600;">${{ total_en_revision_usd|floatformat:"2u" }}</dd>
+        </div>
+        <div class="pay-receipt-box">
+            <dt>Comprobantes por verificar</dt>
+            <dd style="font-size:1.5rem;">{{ cantidad_en_revision }}</dd>
+        </div>
+    </section>
+
+    <form method="get" class="pay-card" style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin-bottom:1.25rem;">
+        <input type="search" name="q" value="{{ busqueda }}" placeholder="Buscar por referencia, cliente o empresa..." style="flex:1 1 220px;padding:0.65rem 0.9rem;border-radius:10px;border:1px solid rgba(15,58,47,0.2);">
+        <select name="estado" style="padding:0.65rem 0.9rem;border-radius:10px;border:1px solid rgba(15,58,47,0.2);">
+            <option value="">Todos los estados</option>
+            {% for clave, etiqueta in estados_pago %}
+                <option value="{{ clave }}" {% if filtro_estado == clave %}selected{% endif %}>{{ etiqueta }}</option>
+            {% endfor %}
+        </select>
+        <select name="metodo" style="padding:0.65rem 0.9rem;border-radius:10px;border:1px solid rgba(15,58,47,0.2);">
+            <option value="">Todos los métodos</option>
+            {% for clave, etiqueta in metodos_pago %}
+                <option value="{{ clave }}" {% if filtro_metodo == clave %}selected{% endif %}>{{ etiqueta }}</option>
+            {% endfor %}
+        </select>
+        <button class="pay-btn-ghost" type="submit">Filtrar</button>
+    </form>
+
+    <section class="pay-card" style="overflow-x:auto;">
+        {% if pagos %}
+            <table style="width:100%;border-collapse:collapse;min-width:680px;">
+                <thead>
+                    <tr style="text-align:left;border-bottom:1px solid rgba(15,58,47,0.14);font-size:0.8rem;text-transform:uppercase;color:#557068;">
+                        <th style="padding:0.7rem;">Código</th>
+                        <th style="padding:0.7rem;">Presupuesto</th>
+                        <th style="padding:0.7rem;">Método</th>
+                        <th style="padding:0.7rem;">Monto USD</th>
+                        <th style="padding:0.7rem;">Referencia</th>
+                        <th style="padding:0.7rem;">Estado</th>
+                        <th style="padding:0.7rem;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pago in pagos %}
+                        <tr style="border-bottom:1px solid rgba(15,58,47,0.08);">
+                            <td style="padding:0.75rem 0.7rem;font-weight:700;">
+                                {{ pago.codigo }}{% if pago.es_sandbox %} <small style="color:#8a5600;">(SBX)</small>{% endif %}
+                            </td>
+                            <td style="padding:0.75rem 0.7rem;">
+                                <strong>{{ pago.presupuesto.folio }}</strong><br>
+                                <small style="color:#557068;">{% if pago.presupuesto.solicitud %}{{ pago.presupuesto.solicitud.nombre }}{% else %}Cliente{% endif %}</small>
+                            </td>
+                            <td style="padding:0.75rem 0.7rem;">{{ pago.get_metodo_display }}</td>
+                            <td style="padding:0.75rem 0.7rem;font-weight:700;">${{ pago.monto_usd|floatformat:"2u" }}</td>
+                            <td style="padding:0.75rem 0.7rem;"><code>{{ pago.referencia_externa|default:"—" }}</code></td>
+                            <td style="padding:0.75rem 0.7rem;"><span class="pay-status-pill is-{{ pago.estado }}">{{ pago.get_estado_display }}</span></td>
+                            <td style="padding:0.75rem 0.7rem;">
+                                <a class="pay-btn-ghost" style="padding:0.42rem 0.85rem;font-size:0.82rem;" href="{% url 'panel:pago_detalle' pago.pk %}">Revisar</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="margin:0;color:#4a645c;">Aún no hay pagos registrados con los filtros seleccionados. Cuando un cliente pague un presupuesto desde la pasarela híbrida aparecerá aquí para seguimiento y conciliación.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

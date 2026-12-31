@@ -1,0 +1,259 @@
+{% extends "admin/base_site.html" %}
+{% load admin_dashboard %}
+
+{% block title %}Centro de administración | Impulso Digital{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard admin-dashboard{% endblock %}
+{% block coltype %}colM{% endblock %}
+
+{% block nav-sidebar %}
+    {% include "admin/nav_sidebar.html" %}
+{% endblock %}
+
+{% block content %}
+    {% admin_dashboard as dashboard %}
+    <div class="admin-dashboard-content">
+        <header class="admin-dashboard-heading">
+            <div>
+                <p class="admin-dashboard-eyebrow">Administración · Impulso Digital</p>
+                <h1>Centro de administración</h1>
+                <p>Control integral del contenido editorial, portafolio, catálogo de soluciones, biblioteca multimedia, solicitudes y permisos del estudio.</p>
+            </div>
+            <div class="admin-dashboard-heading-actions">
+                {% if user.is_superuser %}
+                    <a class="admin-dashboard-site-link" href="{% url 'panel:inicio' %}">
+                        <span>Abrir panel de control</span>
+                        <svg class="admin-icon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M7 17 17 7"/>
+                            <path d="M7 7h10v10"/>
+                        </svg>
+                    </a>
+                {% endif %}
+                <a class="admin-dashboard-ghost-link" href="{% url 'inicio:principal' %}">
+                    <span>Ver sitio público</span>
+                    <svg class="admin-icon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 17 17 7"/>
+                        <path d="M7 7h10v10"/>
+                    </svg>
+                </a>
+            </div>
+        </header>
+
+        <section class="admin-dashboard-section" aria-label="Indicadores actuales">
+            <div class="admin-dashboard-section-heading">
+                <div>
+                    <p class="admin-dashboard-eyebrow">01 / Resumen operativo</p>
+                    <h2>Indicadores del proyecto</h2>
+                </div>
+                <span>Conteos reales según permisos de tu cuenta</span>
+            </div>
+            <div class="admin-dashboard-metrics">
+                {% for metrica in dashboard.admin_metricas %}
+                    <a class="admin-dashboard-metric" href="{{ metrica.url }}">
+                        <span>{{ metrica.etiqueta }}</span>
+                        <strong>{{ metrica.total }}</strong>
+                        <small>{{ metrica.descripcion }}</small>
+                    </a>
+                {% empty %}
+                    <p class="admin-dashboard-empty">No tienes permisos para consultar indicadores.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        {% if dashboard.admin_distribucion or dashboard.admin_catalogo_salud %}
+            <section class="admin-dashboard-analytics" aria-label="Analítica de inventario y catálogo">
+                {% if dashboard.admin_distribucion %}
+                    <article class="admin-dashboard-card admin-dashboard-chart-card">
+                        <header class="admin-dashboard-section-heading">
+                            <div>
+                                <p class="admin-dashboard-eyebrow">02 / Inventario</p>
+                                <h2>Distribución por módulo</h2>
+                            </div>
+                            <span>Registros almacenados</span>
+                        </header>
+                        <div class="admin-dashboard-bars">
+                            {% for item in dashboard.admin_distribucion %}
+                                <a class="admin-dashboard-bar-row" href="{{ item.url }}">
+                                    <div class="admin-dashboard-bar-meta">
+                                        <span>{{ item.nombre }}</span>
+                                        <span><small>{{ item.detalle }}</small> <strong>{{ item.total }}</strong></span>
+                                    </div>
+                                    <div class="admin-dashboard-bar-track" role="img" aria-label="{{ item.total }} {{ item.nombre|lower }}">
+                                        <span style="width: {{ item.porcentaje }}%;"></span>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </article>
+                {% endif %}
+
+                {% if dashboard.admin_catalogo_salud %}
+                    <article class="admin-dashboard-card admin-dashboard-catalog-card">
+                        <header class="admin-dashboard-section-heading">
+                            <div>
+                                <p class="admin-dashboard-eyebrow">03 / Catálogo</p>
+                                <h2>Salud comercial</h2>
+                            </div>
+                            <span>{{ dashboard.admin_catalogo_salud.destacados }} destacados</span>
+                        </header>
+                        <div class="admin-dashboard-catalog-body">
+                            <div class="admin-dashboard-ring" role="img" aria-label="{{ dashboard.admin_catalogo_salud.porcentaje_activos }}% de productos activos" style="--admin-progress: {{ dashboard.admin_catalogo_salud.porcentaje_activos }}%;">
+                                <span>{{ dashboard.admin_catalogo_salud.porcentaje_activos }}<small>%</small></span>
+                            </div>
+                            <div class="admin-dashboard-catalog-info">
+                                <p><strong>{{ dashboard.admin_catalogo_salud.activos }} de {{ dashboard.admin_catalogo_salud.total }}</strong> soluciones activas en catálogo.</p>
+                                <div class="admin-dashboard-pills">
+                                    {% for estilo in dashboard.admin_catalogo_salud.estilos %}
+                                        <a class="admin-dashboard-pill" href="{{ estilo.url }}">
+                                            <span>{{ estilo.etiqueta }}</span>
+                                            <strong>{{ estilo.total }}</strong>
+                                        </a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                {% endif %}
+            </section>
+        {% endif %}
+
+        <section class="admin-dashboard-section" aria-labelledby="admin-modules-title">
+            <header class="admin-dashboard-section-heading">
+                <div>
+                    <p class="admin-dashboard-eyebrow">04 / Estructura del sistema</p>
+                    <h2 id="admin-modules-title">Módulos implementados</h2>
+                </div>
+                <span>Solo aparecen acciones permitidas para tu cuenta</span>
+            </header>
+
+            {% if dashboard.admin_areas %}
+                <div class="admin-dashboard-areas">
+                    {% for area in dashboard.admin_areas %}
+                        <div class="admin-dashboard-area">
+                            <div class="admin-dashboard-area-header">
+                                <span>{{ area.indice }}</span>
+                                <h3>{{ area.titulo }}</h3>
+                            </div>
+                            <div class="admin-dashboard-modules">
+                                {% for modulo in area.modulos %}
+                                    <article class="admin-dashboard-module">
+                                        <div>
+                                            <div class="admin-dashboard-module-top">
+                                                <h3>{% if modulo.url %}<a href="{{ modulo.url }}">{{ modulo.etiqueta }}</a>{% else %}{{ modulo.etiqueta }}{% endif %}</h3>
+                                                {% if modulo.resumen %}
+                                                    <span class="admin-dashboard-module-badge">{{ modulo.resumen }}</span>
+                                                {% endif %}
+                                            </div>
+                                            <p>{{ modulo.descripcion }}</p>
+                                        </div>
+                                        <div class="admin-dashboard-module-actions">
+                                            {% if modulo.url %}<a href="{{ modulo.url }}"><span>{{ modulo.accion }}</span><svg class="admin-icon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>{% endif %}
+                                            {% if modulo.panel_url %}<a href="{{ modulo.panel_url }}"><span>Panel</span><svg class="admin-icon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>{% endif %}
+                                            {% if modulo.sitio_url %}<a href="{{ modulo.sitio_url }}"><span>Sitio</span><svg class="admin-icon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>{% endif %}
+                                            {% if modulo.crear_url %}<a class="admin-dashboard-add" href="{{ modulo.crear_url }}"><span>Crear nuevo</span><svg class="admin-icon-plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></a>{% endif %}
+                                        </div>
+                                    </article>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="admin-dashboard-empty">No hay módulos disponibles para esta cuenta.</p>
+            {% endif %}
+        </section>
+
+        <section class="admin-dashboard-streams{% if not dashboard.admin_contacto_resumen %} is-single{% endif %}" aria-label="Seguimiento y actividad">
+            {% if dashboard.admin_contacto_resumen %}
+                <article class="admin-dashboard-card admin-dashboard-inbox" aria-labelledby="admin-inbox-title">
+                    <header class="admin-dashboard-section-heading">
+                        <div>
+                            <p class="admin-dashboard-eyebrow">05 / Atención y cotizaciones</p>
+                            <h2 id="admin-inbox-title">Solicitudes de contacto</h2>
+                        </div>
+                        <a class="admin-dashboard-inline-link" href="{{ dashboard.admin_contacto_resumen.url }}">
+                            <span>Ver bandeja ({{ dashboard.admin_contacto_resumen.total }})</span>
+                            <svg class="admin-icon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M7 17 17 7"/>
+                                <path d="M7 7h10v10"/>
+                            </svg>
+                        </a>
+                    </header>
+                    <div class="admin-dashboard-status-row">
+                        <span class="status-chip is-new">Nuevos: <strong>{{ dashboard.admin_contacto_resumen.nuevos }}</strong></span>
+                        <span class="status-chip is-read">Leídos: <strong>{{ dashboard.admin_contacto_resumen.leidos }}</strong></span>
+                        <span class="status-chip is-done">Respondidos: <strong>{{ dashboard.admin_contacto_resumen.respondidos }}</strong></span>
+                    </div>
+                    {% if dashboard.admin_contacto_resumen.recientes %}
+                        <ol class="admin-dashboard-activity-list">
+                            {% for item in dashboard.admin_contacto_resumen.recientes %}
+                                <li>
+                                    <span class="admin-dashboard-activity-mark status-{{ item.objeto.estado }}" aria-hidden="true">●</span>
+                                    <div>
+                                        <span class="admin-dashboard-activity-type">{{ item.objeto.get_estado_display }} · {{ item.objeto.nombre }}</span>
+                                        <a href="{{ item.url }}">{{ item.objeto.asunto }}</a>
+                                    </div>
+                                    <time datetime="{{ item.objeto.recibido|date:'c' }}">{{ item.objeto.recibido|date:"d/m/Y H:i" }}</time>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    {% else %}
+                        <p class="admin-dashboard-empty">No hay solicitudes recibidas todavía.</p>
+                    {% endif %}
+                </article>
+            {% endif %}
+
+            <article class="admin-dashboard-card admin-dashboard-activity" aria-labelledby="admin-activity-title">
+                <header class="admin-dashboard-section-heading">
+                    <div>
+                        <p class="admin-dashboard-eyebrow">Seguimiento</p>
+                        <h2 id="admin-activity-title">Actividad reciente</h2>
+                    </div>
+                    <span>Acciones realizadas con tu cuenta</span>
+                </header>
+                {% if dashboard.admin_actividades %}
+                    <ol class="admin-dashboard-activity-list">
+                        {% for actividad in dashboard.admin_actividades %}
+                            <li>
+                                <span class="admin-dashboard-activity-mark" aria-hidden="true">{% if actividad.entrada.is_addition %}+{% elif actividad.entrada.is_deletion %}−{% else %}↻{% endif %}</span>
+                                <div>
+                                    <span class="admin-dashboard-activity-type">{{ actividad.tipo }} · {{ actividad.entrada.content_type.name|default:"Registro" }}</span>
+                                    {% if actividad.url %}<a href="{{ actividad.url }}">{{ actividad.entrada.object_repr }}</a>{% else %}<strong>{{ actividad.entrada.object_repr }}</strong>{% endif %}
+                                </div>
+                                <time datetime="{{ actividad.entrada.action_time|date:'c' }}">{{ actividad.entrada.action_time|date:"d/m/Y H:i" }}</time>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="admin-dashboard-empty">Aún no hay actividad registrada para tu cuenta.</p>
+                {% endif %}
+            </article>
+        </section>
+
+        <section class="admin-dashboard-section" aria-labelledby="admin-ecosystem-title">
+            <header class="admin-dashboard-section-heading">
+                <div>
+                    <p class="admin-dashboard-eyebrow">06 / Arquitectura del portal</p>
+                    <h2 id="admin-ecosystem-title">Rutas del ecosistema</h2>
+                </div>
+                <span>Accesos directos al sitio y herramientas</span>
+            </header>
+            <div class="admin-dashboard-ecosystem">
+                {% for ruta in dashboard.admin_ecosistema %}
+                    <a class="admin-dashboard-eco-link" href="{{ ruta.url }}">
+                        <strong>
+                            <span>{{ ruta.etiqueta }}</span>
+                            <svg class="admin-icon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M7 17 17 7"/>
+                                <path d="M7 7h10v10"/>
+                            </svg>
+                        </strong>
+                        <small>{{ ruta.detalle }}</small>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

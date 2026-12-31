@@ -1,0 +1,10 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Eliminar mensaje | Panel{% endblock %}
+{% block meta_description %}Confirma la eliminación de un mensaje.{% endblock %}
+{% block panel_heading %}Eliminar mensaje{% endblock %}
+{% block breadcrumb_current %}Confirmar eliminación{% endblock %}
+
+{% block panel_content %}
+<section class="panel-confirm-card"><span class="panel-confirm-icon" aria-hidden="true">!</span><p class="dash-eyebrow">Acción permanente</p><h1>¿Eliminar “{{ mensaje_contacto.asunto }}”?</h1><p>El mensaje de {{ mensaje_contacto.nombre }} se eliminará permanentemente.</p><form method="post" data-loading-form>{% csrf_token %}<button class="panel-button panel-button-danger" type="submit" data-loading-submit data-loading-label="Eliminando…">Sí, eliminar</button><a class="panel-button panel-button-secondary" href="{% url 'panel:mensaje_contacto_detalle' mensaje_contacto.pk %}">Cancelar</a></form></section>
+{% endblock %}

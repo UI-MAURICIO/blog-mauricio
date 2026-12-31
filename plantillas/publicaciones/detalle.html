@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}{{ publicacion.titulo }} | Impulso Digital{% endblock %}
+{% block meta_description %}{{ publicacion.resumen|default:publicacion.descripcion|striptags|truncatechars:155 }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ publicacion.titulo }} | Impulso Digital{% endblock %}
+{% block og_description %}{{ publicacion.resumen|default:publicacion.descripcion|striptags|truncatechars:155 }}{% endblock %}
+{% block twitter_title %}{{ publicacion.titulo|truncatechars:65 }} | Impulso Digital{% endblock %}
+{% block twitter_description %}{{ publicacion.resumen|default:publicacion.descripcion|striptags|truncatechars:155 }}{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    {% if publicacion.fecha_publicacion %}<meta property="article:published_time" content="{{ publicacion.fecha_publicacion|date:'c' }}">{% endif %}
+{% endblock %}
+
+{% block extra_structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "BlogPosting",
+            "headline": "{{ publicacion.titulo|escapejs }}",
+            "description": "{{ publicacion.resumen|default:publicacion.descripcion|striptags|truncatechars:160|escapejs }}",
+            "url": "{{ seo_canonical_url }}",
+            "mainEntityOfPage": {"@type": "WebPage", "@id": "{{ seo_canonical_url }}"},
+            "image": "{{ seo_og_image_url }}",
+            "inLanguage": "es",
+            {% if publicacion.fecha_publicacion %}"datePublished": "{{ publicacion.fecha_publicacion|date:'c' }}",{% endif %}
+            "dateModified": "{{ publicacion.actualizado|date:'c' }}",
+            "author": {"@type": "Person", "name": "Mauricio Arguinzones"},
+            "publisher": {"@id": "{{ seo_site_url }}/#organization"}
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Inicio", "item": "{{ seo_site_url }}/"},
+                {"@type": "ListItem", "position": 2, "name": "Publicaciones", "item": "{{ seo_site_url }}/publicaciones/"},
+                {"@type": "ListItem", "position": 3, "name": "{{ publicacion.titulo|escapejs }}", "item": "{{ seo_canonical_url }}"}
+            ]
+        }
+    ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+{% include "componentes/detalle_contenido.html" %}
+{% endblock %}

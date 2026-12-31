@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mi cuenta | Impulso Digital{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/cliente.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/pagos.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="container client-shell">
+    <header class="client-hero">
+        <div>
+            <p class="client-hero-eyebrow">Espacio de cliente · {{ perfil.get_rol_display }}</p>
+            <h1>Hola, {{ request.user.get_full_name|default:request.user.username }}.</h1>
+            <p class="client-hero-copy">Gestiona tus consultas del catálogo, conversa en tiempo real con el estudio y mantén al día tus canales de comunicación.</p>
+        </div>
+        <div class="client-hero-actions">
+            <a class="client-cta-primary" href="{% url 'usuarios:mensaje_nuevo' %}">
+                <span>Nueva consulta</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+            <a class="client-cta-ghost" href="{% url 'usuarios:mensajes' %}">
+                <span>Abrir mensajería</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <div class="client-workspace-grid">
+        <aside class="client-card" aria-label="Ficha y canales del cliente">
+            <div class="client-card-head">
+                <h2>Tus canales</h2>
+                <span class="client-card-caption">{{ perfil.get_canal_preferido_display }}</span>
+            </div>
+            <dl class="client-meta-list">
+                <div>
+                    <dt>Correo electrónico</dt>
+                    <dd>{{ request.user.email|default:"No registrado" }}</dd>
+                </div>
+                <div>
+                    <dt>Empresa / marca</dt>
+                    <dd>{{ perfil.empresa|default:"Sin especificar" }}</dd>
+                </div>
+                <div>
+                    <dt>WhatsApp / teléfono</dt>
+                    <dd>{{ perfil.telefono_whatsapp|default:"Sin especificar" }}</dd>
+                </div>
+                <div>
+                    <dt>Red social</dt>
+                    <dd>{{ perfil.red_social|default:"Sin especificar" }}</dd>
+                </div>
+            </dl>
+            <div class="client-sidebar-actions">
+                <a class="client-sidebar-btn" href="{% url 'usuarios:perfil' %}">
+                    <span>Editar datos y canales</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </a>
+                <a class="client-sidebar-btn" href="{% url 'catalogo:lista' %}">
+                    <span>Explorar catálogo</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </a>
+                <a class="client-sidebar-btn" href="{% url 'contacto:formulario' %}">
+                    <span>Formulario de contacto</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </a>
+                <form method="post" action="{% url 'usuarios:logout' %}">
+                    {% csrf_token %}
+                    <button class="client-sidebar-btn client-sidebar-btn--logout" type="submit">
+                        <span>Cerrar sesión</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <section class="client-card" aria-labelledby="client-threads-title">
+            <div class="client-card-head">
+                <h2 id="client-threads-title">Conversaciones recientes</h2>
+                <span class="client-card-caption">{{ mensajes_enviados|length }} hilo{{ mensajes_enviados|length|pluralize:"s" }}</span>
+            </div>
+            {% if mensajes_enviados %}
+                <ul class="client-thread-list">
+                    {% for item in mensajes_enviados %}
+                        <li>
+                            <a class="client-thread-card" href="{% url 'usuarios:mensaje_detalle' item.pk %}">
+                                <div class="client-thread-top">
+                                    <span class="client-thread-meta">
+                                        #{{ item.pk }} · {{ item.get_estado_display }}
+                                        {% if item.producto %} · {{ item.producto.nombre }}{% endif %}
+                                    </span>
+                                    <time datetime="{{ item.actualizado|date:'c' }}" class="client-card-caption">{{ item.actualizado|date:"d/m/Y H:i" }}</time>
+                                </div>
+                                <h3>{{ item.asunto }}</h3>
+                                <p>{{ item.mensaje|truncatechars:180 }}</p>
+                                <div class="client-thread-foot">
+                                    <span>{{ item.get_canal_preferido_display }} · {{ item.total_respuestas }} respuesta{{ item.total_respuestas|pluralize:"s" }}</span>
+                                    <span class="client-thread-open">
+                                        <span>Abrir chat</span>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                                    </span>
+                                </div>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="client-empty-box">
+                    <p>Todavía no has iniciado ninguna conversación. Abre una consulta ligada al catálogo para hablar en tiempo real con el equipo.</p>
+                    <a class="client-cta-primary" href="{% url 'usuarios:mensaje_nuevo' %}">
+                        <span>Crear mi primera solicitud</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                    </a>
+                </div>
+            {% endif %}
+
+            {% if presupuestos_cliente %}
+                <div class="client-card-head" style="margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid rgba(15,58,47,0.12);">
+                    <h2>Mis presupuestos y pagos</h2>
+                    <span class="client-card-caption">{{ presupuestos_cliente|length }} presupuesto{{ presupuestos_cliente|length|pluralize:"s" }}</span>
+                </div>
+                <ul class="client-thread-list">
+                    {% for entry in presupuestos_cliente %}
+                        <li class="client-thread-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.85rem;">
+                            <div>
+                                <div class="client-thread-top" style="gap:0.5rem;">
+                                    <strong>{{ entry.presupuesto.folio }} · ${{ entry.presupuesto.total_estimado|floatformat:"2u" }} USD</strong>
+                                    <span class="pay-status-pill is-{{ entry.resumen.estado_clave }}">{{ entry.resumen.estado_etiqueta }}</span>
+                                </div>
+                                <p style="margin:0.35rem 0 0;">
+                                    Abonado: ${{ entry.resumen.total_aprobado|floatformat:"2u" }} · Saldo pendiente: ${{ entry.resumen.saldo_pendiente|floatformat:"2u" }} USD
+                                </p>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
+                                <a class="pay-btn-ghost" style="padding:0.5rem 0.9rem;font-size:0.84rem;" href="{{ entry.presupuesto.get_absolute_url }}">Ver presupuesto</a>
+                                {% if entry.resumen.puede_pagar %}
+                                    <a class="pay-btn-primary" style="padding:0.5rem 0.95rem;font-size:0.84rem;" href="{% url 'pagos:checkout' entry.presupuesto.pk entry.presupuesto.token %}">Pagar ahora</a>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

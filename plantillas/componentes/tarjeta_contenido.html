@@ -1,0 +1,49 @@
+{% load static %}
+<article
+    class="content-card{% if etiqueta == 'Servicio' %} service-shop-card{% endif %}"
+    {% if etiqueta == "Servicio" %}
+    data-product-card
+    data-product-id="servicio:{{ item.slug }}"
+    data-product-slug="{{ item.slug }}"
+    data-item-type="servicio"
+    data-product-name="{{ item.titulo }}"
+    data-item-price="{{ item.precio_usd|floatformat:'2u' }}"
+    data-item-labor="{{ item.mano_obra_usd|floatformat:'2u' }}"
+    data-item-billing="{{ item.get_modelo_cobro_display }}"
+    data-product-url="{{ item.get_absolute_url }}"
+    data-product-image="{% static 'images/systems-dashboard.svg' %}"
+    {% endif %}
+>
+    <div class="content-card-top">
+        <span class="content-type">{{ etiqueta }}{% if etiqueta == "Servicio" and item.modalidad %} · {{ item.get_modalidad_display }}{% endif %}</span>
+        {% if etiqueta == "Servicio" and item.precio_desde %}
+            <span class="service-price-pill">${{ item.precio_desde|floatformat:"2u" }} USD</span>
+        {% elif item.fecha_publicacion %}
+            <time datetime="{{ item.fecha_publicacion|date:'c' }}">{{ item.fecha_publicacion|date:"j M Y" }}</time>
+        {% endif %}
+    </div>
+    <h3><a href="{{ item.get_absolute_url }}">{{ item.titulo }}</a></h3>
+    <p>{{ item.resumen|default:item.descripcion|truncatewords:24 }}</p>
+    {% if etiqueta == "Servicio" and item.precio_desde %}
+        <p class="service-labor-meta">
+            {{ item.get_modelo_cobro_display }} · Mano de obra est. ${{ item.mano_obra_usd|floatformat:"2u" }} USD
+        </p>
+    {% endif %}
+    <div class="tag-list">
+        {% for categoria in item.categorias.all %}<span>{{ categoria.nombre }}</span>{% endfor %}
+    </div>
+    <div class="content-card-footer">
+        <a class="card-link" href="{{ item.get_absolute_url }}">Ver detalles <span aria-hidden="true">→</span></a>
+        {% if etiqueta == "Servicio" %}
+            <button
+                class="add-button"
+                type="button"
+                data-cart-add
+                data-testid="add-service-{{ item.slug }}"
+                aria-label="Añadir servicio {{ item.titulo }} al carrito"
+            >
+                <span aria-hidden="true">+</span> Sumar al carrito
+            </button>
+        {% endif %}
+    </div>
+</article>

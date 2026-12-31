@@ -1,0 +1,86 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Seguridad 2FA (OTP) | Panel de control{% endblock %}
+{% block panel_heading %}Seguridad 2FA{% endblock %}
+{% block breadcrumb_current %}Autenticación en dos pasos{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading">
+    <div>
+        <p class="dash-eyebrow">Ciberseguridad · django-otp + QR</p>
+        <h1>Segundo factor (2FA) para Administración</h1>
+        <p>Protege tu acceso a <code>/panel/</code> y <code>/admin/</code> con códigos TOTP de 6 dígitos desde Google Authenticator, Authy o Bitwarden.</p>
+    </div>
+</section>
+
+<section class="panel-card" style="padding: clamp(20px, 3vw, 32px);">
+    {% if dispositivo_activo %}
+        <div style="display:grid; gap:18px; max-width:680px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-radius:16px; background:#eaf0e8; border:1px solid rgba(20,118,79,0.3); color:#145c47;">
+                <div>
+                    <strong style="display:block; font-size:1rem;">2FA activo y protegido</strong>
+                    <span style="font-size:0.84rem;">Dispositivo: {{ dispositivo_activo.name }} · Sesión actual: {% if sesion_verificada_otp %}Verificada con OTP{% else %}Pendiente de código para /panel/ y /admin/{% endif %}</span>
+                </div>
+                <a class="panel-button panel-button-primary" href="{% url 'admin:index' %}">Abrir Django Admin</a>
+            </div>
+
+            {% if not sesion_verificada_otp %}
+                <form method="post" style="display:grid; gap:12px; padding:18px; border:1px solid rgba(23,43,39,0.14); border-radius:16px; background:#faf8f3;">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="verificar">
+                    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+                    <label for="id_codigo_verificar" style="font-size:0.82rem; font-weight:700; color:#172b27;">Verificar esta sesión ahora (código de 6 dígitos)</label>
+                    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                        <input id="id_codigo_verificar" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required class="panel-form-control" style="max-width:180px; letter-spacing:0.25em; font-weight:700; text-align:center;">
+                        <button class="panel-button panel-button-primary" type="submit">Verificar sesión OTP</button>
+                    </div>
+                </form>
+            {% endif %}
+
+            <form method="post" style="display:grid; gap:12px; padding-top:16px; border-top:1px solid rgba(23,43,39,0.12);">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="desactivar">
+                <p style="margin:0; font-size:0.82rem; color:#5b6d67;">Para desvincular tu dispositivo 2FA confirma tu contraseña actual y un código vigente de 6 dígitos.</p>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:end;">
+                    <label style="display:grid; gap:4px; font-size:0.78rem; font-weight:700; color:#172b27;">
+                        Contraseña actual
+                        <input name="contrasena" type="password" autocomplete="current-password" required class="panel-form-control" style="max-width:220px;">
+                    </label>
+                    <label style="display:grid; gap:4px; font-size:0.78rem; font-weight:700; color:#172b27;">
+                        Código 2FA (6 dígitos)
+                        <input name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required class="panel-form-control" style="max-width:150px; letter-spacing:0.2em; font-weight:700; text-align:center;">
+                    </label>
+                    <button class="panel-button panel-button-danger-outline" type="submit">Reiniciar / desvincular dispositivo 2FA</button>
+                </div>
+            </form>
+        </div>
+    {% else %}
+        <div class="panel-2fa-grid">
+            <div style="display:grid; justify-items:center; gap:10px; padding:18px; border:1px solid rgba(23,43,39,0.16); border-radius:20px; background:#ffffff;">
+                {% if qr_data_uri %}
+                    <img src="{{ qr_data_uri }}" alt="Código QR para autenticación 2FA" style="width:210px; height:210px; display:block;">
+                {% endif %}
+                <span style="font-size:0.72rem; color:#5b6d67; text-align:center;">Escanea con Google Authenticator, Authy o Microsoft Authenticator</span>
+            </div>
+
+            <div style="display:grid; gap:14px;">
+                <h2 style="margin:0; font-family:Georgia, serif; font-size:1.35rem; color:#112420;">Activa tu llave TOTP en 2 pasos</h2>
+                <ol style="margin:0; padding-left:18px; color:#364944; font-size:0.88rem; line-height:1.65;">
+                    <li>Abre tu app autenticadora y escanea el código QR (o ingresa la clave manual).</li>
+                    <li>Escribe el código temporal de 6 dígitos para confirmar y blindar <code>/panel/</code> y <code>/admin/</code>.</li>
+                </ol>
+                <div style="padding:10px 14px; border-radius:12px; background:#faf8f3; border:1px dashed rgba(23,43,39,0.22); font-size:0.78rem; color:#172b27;">
+                    <strong>Clave manual (Base32):</strong> <code style="word-break:break-all;">{{ clave_manual }}</code>
+                </div>
+                <form method="post" style="display:grid; gap:12px; max-width:380px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="confirmar">
+                    <label for="id_codigo_otp" style="font-size:0.78rem; font-weight:700; color:#172b27;">Código de 6 dígitos generado por tu app</label>
+                    <input id="id_codigo_otp" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="123456" required class="panel-form-control" style="letter-spacing:0.25em; font-weight:700; text-align:center;">
+                    <button class="panel-button panel-button-primary" type="submit">Confirmar y activar 2FA</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

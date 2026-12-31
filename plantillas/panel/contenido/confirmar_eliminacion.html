@@ -1,0 +1,16 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Eliminar {{ nombre_modulo|lower }} | Panel{% endblock %}
+{% block meta_description %}Confirma la eliminación.{% endblock %}
+{% block panel_heading %}Eliminar {{ nombre_modulo|lower }}{% endblock %}
+{% block breadcrumb_current %}Confirmar eliminación{% endblock %}
+
+{% block panel_content %}
+<section class="panel-confirm-card">
+    <span class="panel-confirm-icon" aria-hidden="true">!</span>
+    <p class="dash-eyebrow">Acción permanente</p>
+    <h1>¿Eliminar “{{ object }}”?</h1>
+    <p>Este registro se eliminará de forma permanente. Esta acción no se puede deshacer.</p>
+    <form method="post" data-loading-form>{% csrf_token %}<button class="panel-button panel-button-danger" type="submit" data-loading-submit data-loading-label="Eliminando…">Sí, eliminar</button><a class="panel-button panel-button-secondary" href="{% url detalle_url object.pk %}">Cancelar</a></form>
+</section>
+{% endblock %}

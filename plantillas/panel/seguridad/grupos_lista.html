@@ -1,0 +1,21 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Grupos y permisos | Panel{% endblock %}
+{% block meta_description %}Administra grupos y permisos de acceso.{% endblock %}
+{% block panel_heading %}Grupos y permisos{% endblock %}
+{% block breadcrumb_current %}Grupos y permisos{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading"><div><p class="dash-eyebrow">Acceso y equipo</p><h1>Grupos y roles</h1><p>Define conjuntos reutilizables de permisos y asígnalos a las cuentas del equipo.</p></div><a class="panel-button panel-button-primary" href="{% url 'panel:grupo_nuevo' %}">Crear grupo</a></section>
+<div class="panel-button-row" aria-label="Gestión de usuarios y permisos"><a class="panel-button panel-button-secondary" href="{% url 'panel:usuarios' %}">Usuarios</a><a class="panel-button panel-button-secondary" href="{% url 'panel:permisos_catalogo' %}">Catálogo de permisos</a></div>
+<section class="panel-card" aria-labelledby="groups-list-title">
+    <div class="panel-list-summary"><h2 id="groups-list-title">Grupos existentes</h2><span>{{ page_obj.paginator.count }} resultado{{ page_obj.paginator.count|pluralize:"s" }}</span></div>
+    <form class="panel-filters panel-filters-compact" method="get" role="search"><label><span>Buscar grupo</span><input class="panel-form-control" type="search" name="q" value="{{ filtros.q }}" placeholder="Nombre del grupo"></label><div class="panel-filter-actions"><button class="panel-button panel-button-secondary" type="submit">Buscar</button>{% if filtros.q %}<a href="{% url 'panel:grupos' %}">Limpiar</a>{% endif %}</div></form>
+    {% if grupos_resumen %}
+        <div class="panel-table-scroll"><table class="panel-table"><thead><tr><th scope="col">Grupo</th><th scope="col">Miembros</th><th scope="col">Permisos</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody>
+            {% for item in grupos_resumen %}<tr><th scope="row"><a class="panel-table-title" href="{% url 'panel:grupo_editar' item.grupo.pk %}">{{ item.grupo.name }}</a></th><td>{{ item.miembros }}</td><td>{{ item.permisos }}</td><td><div class="panel-button-row"><a class="panel-table-action" href="{% url 'panel:grupo_editar' item.grupo.pk %}">Editar permisos</a><a class="panel-table-action" href="{% url 'panel:grupo_eliminar' item.grupo.pk %}">Eliminar</a></div></td></tr>{% endfor %}
+        </tbody></table></div>
+        {% if is_paginated %}<nav class="panel-pagination" aria-label="Paginación de grupos"><span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if filtros.q %}&amp;q={{ filtros.q|urlencode }}{% endif %}">Anterior</a>{% endif %}{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if filtros.q %}&amp;q={{ filtros.q|urlencode }}{% endif %}">Siguiente</a>{% endif %}</div></nav>{% endif %}
+    {% else %}<div class="panel-empty" role="status"><span aria-hidden="true">—</span>{% if filtros.q %}<h2>No hay grupos para esa búsqueda</h2><p>Prueba con otro nombre o limpia el filtro.</p><a class="panel-button panel-button-secondary" href="{% url 'panel:grupos' %}">Limpiar búsqueda</a>{% else %}<h2>Aún no hay grupos</h2><p>Crea roles para asignar permisos de forma coherente a varias cuentas.</p><a class="panel-button panel-button-primary" href="{% url 'panel:grupo_nuevo' %}">Crear grupo</a>{% endif %}</div>{% endif %}
+</section>
+{% endblock %}

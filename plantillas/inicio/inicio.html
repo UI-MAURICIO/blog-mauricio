@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Impulso Digital — Ingeniería Web, Sistemas y Packaging{% endblock %}
+{% block meta_description %}Estudio de ingeniería de sistemas, desarrollo web, diseño de packaging y soluciones digitales a medida para escalar la operación de tu negocio.{% endblock %}
+{% block og_title %}Impulso Digital — Ingeniería Web, Sistemas y Packaging{% endblock %}
+{% block og_description %}Estudio de ingeniería de sistemas, desarrollo web, diseño de packaging y soluciones digitales a medida para escalar la operación de tu negocio.{% endblock %}
+{% block twitter_title %}Impulso Digital — Ingeniería Web, Sistemas y Packaging{% endblock %}
+{% block twitter_description %}Estudio de ingeniería de sistemas, desarrollo web, diseño de packaging y soluciones digitales a medida para escalar la operación de tu negocio.{% endblock %}
+
+{% block content %}
+<section class="studio-hero">
+    <video class="studio-hero-image" data-hero-video autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="{% static 'videos/hero-inicio.mp4' %}?v=2" type="video/mp4">
+    </video>
+    <div class="studio-hero-shade"></div>
+    <button class="hero-audio-toggle" type="button" data-hero-audio-toggle aria-pressed="false" aria-label="Activar sonido del video de inicio">
+        <svg class="hero-audio-icon hero-audio-icon-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M22 9l-6 6M16 9l6 6"/>
+        </svg>
+        <svg class="hero-audio-icon hero-audio-icon-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <span data-hero-audio-label>Activar sonido</span>
+    </button>
+    <div class="container studio-hero-grid">
+        <div class="studio-hero-copy">
+            <p class="eyebrow eyebrow-light"><span class="status-dot"></span> Impulso Digital · Diseño & tecnología</p>
+            <h1 class="split-text">Lo que haces merece un <em>mejor sistema.</em></h1>
+            <p class="studio-hero-lede">Diseñamos marcas que se sienten, empaques que cuentan y operaciones que funcionan de principio a fin.</p>
+            <a class="button button-paper" href="{% url 'contacto:formulario' %}" data-scramble>Hablemos de tu próximo proyecto <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hero-caption"><span>01 — 04</span><span>Diseño con intención. Sistemas con sentido.</span></div>
+    </div>
+    <a class="scroll-cue" href="#estudio"><span></span> Desliza para descubrir</a>
+</section>
+
+<div class="marquee" aria-label="Packaging, sistemas y experiencias">
+    <div class="marquee-track" aria-hidden="true">
+        {% for _ in "1234" %}<span>Packaging systems</span><i><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2 9.7 6.3 14.8 8 9.7 9.7 8 14.8 6.3 9.7 1.2 8 6.3 6.3Z"/></svg></i><span>Diseño que opera</span><i><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2 9.7 6.3 14.8 8 9.7 9.7 8 14.8 6.3 9.7 1.2 8 6.3 6.3Z"/></svg></i><span>Experiencias con intención</span><i><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2 9.7 6.3 14.8 8 9.7 9.7 8 14.8 6.3 9.7 1.2 8 6.3 6.3Z"/></svg></i>{% endfor %}
+    </div>
+</div>
+
+<section class="section studio-intro container" id="estudio">
+    <div class="grid-12 intro-grid">
+        <p class="eyebrow intro-index">01 / Lo que creemos</p>
+        <h2 class="editorial-heading mask-reveal">No diseñamos cosas bonitas. Diseñamos <span class="text-highlight">mejores maneras de hacer.</span></h2>
+        <div class="intro-aside">
+            <p>Un buen empaque no termina en el anaquel. Un buen sistema no empieza en una pantalla. Todo está conectado: producto, proceso y las personas que lo viven.</p>
+            <div class="intro-actions">
+                <a class="text-link" href="{% url 'catalogo:lista' %}">Explorar soluciones <span>↗</span></a>
+                <a class="text-link intro-link-secondary" href="{% url 'proyectos:lista' %}">Así resolvemos problemas <span>↗</span></a>
+            </div>
+        </div>
+    </div>
+
+    <aside class="intro-mission" aria-labelledby="mission-heading">
+        <div class="intro-mission-mark">
+            <p class="eyebrow">Misión · IDSMA</p>
+            <h3 id="mission-heading">Impulso Digital · Sistemas · Mauricio Arguinzones</h3>
+        </div>
+        <div class="intro-mission-copy">
+            <p>En Impulso Digital, transformamos ideas complejas en ecosistemas digitales sólidos y escalables. Nuestra misión es unir la ingeniería de sistemas, el diseño estratégico y la estructura de producto para desarrollar herramientas funcionales, intuitivas y hechas a la medida de quienes las operan, impulsando el crecimiento continuo de cada negocio.</p>
+            <div class="intro-mission-siglas" aria-label="Significado de las siglas IDSMA">
+                <span><strong>I</strong> Impulso</span>
+                <span><strong>D</strong> Digital</span>
+                <span><strong>S</strong> Sistemas</span>
+                <span><strong>M</strong> Mauricio</span>
+                <span><strong>A</strong> Arguinzones</span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="intro-rail" data-intro-carousel role="region" aria-roledescription="carrusel" aria-label="Rutas del estudio">
+        <div class="intro-carousel-bar">
+            <div class="intro-carousel-status">
+                <span class="eyebrow">Rutas del estudio</span>
+                <span class="intro-carousel-counter" data-carousel-counter>01 / 06</span>
+            </div>
+            <div class="intro-carousel-controls">
+                <div class="intro-carousel-dots" role="tablist" aria-label="Seleccionar ruta">
+                    <button class="intro-carousel-dot is-active" type="button" role="tab" data-carousel-dot="0" aria-label="Ir a ruta 1: Catálogo" aria-selected="true"></button>
+                    <button class="intro-carousel-dot" type="button" role="tab" data-carousel-dot="1" aria-label="Ir a ruta 2: Servicios" aria-selected="false"></button>
+                    <button class="intro-carousel-dot" type="button" role="tab" data-carousel-dot="2" aria-label="Ir a ruta 3: Proyectos" aria-selected="false"></button>
+                    <button class="intro-carousel-dot" type="button" role="tab" data-carousel-dot="3" aria-label="Ir a ruta 4: Journal" aria-selected="false"></button>
+                    <button class="intro-carousel-dot" type="button" role="tab" data-carousel-dot="4" aria-label="Ir a ruta 5: Galería" aria-selected="false"></button>
+                    <button class="intro-carousel-dot" type="button" role="tab" data-carousel-dot="5" aria-label="Ir a ruta 6: Contacto" aria-selected="false"></button>
+                </div>
+                <button class="intro-carousel-btn" type="button" data-carousel-prev aria-label="Ruta anterior">‹</button>
+                <button class="intro-carousel-btn" type="button" data-carousel-next aria-label="Siguiente ruta">›</button>
+            </div>
+        </div>
+        <div class="intro-carousel-viewport" data-carousel-viewport>
+            <div class="intro-carousel-track" data-carousel-track>
+                <a class="intro-rail-card is-active" href="{% url 'catalogo:lista' %}" data-carousel-slide>
+                    <span class="intro-rail-num">01 · Catálogo</span>
+                    <strong>Producto &amp; estructura</strong>
+                    <small>Empaques y sistemas diseñados desde la necesidad real.</small>
+                    <span class="intro-rail-meta">{{ resumen_inicio.productos }} soluciones ↗</span>
+                </a>
+                <a class="intro-rail-card" href="{% url 'servicios:lista' %}" data-carousel-slide>
+                    <span class="intro-rail-num">02 · Servicios</span>
+                    <strong>Proceso conectado</strong>
+                    <small>Flujos, operación e identidad integrados de principio a fin.</small>
+                    <span class="intro-rail-meta">{{ resumen_inicio.servicios }} servicios ↗</span>
+                </a>
+                <a class="intro-rail-card" href="{% url 'proyectos:lista' %}" data-carousel-slide>
+                    <span class="intro-rail-num">03 · Proyectos</span>
+                    <strong>Personas &amp; ejecución</strong>
+                    <small>Herramientas claras para quienes operan el negocio cada día.</small>
+                    <span class="intro-rail-meta">{{ resumen_inicio.proyectos }} proyectos ↗</span>
+                </a>
+                <a class="intro-rail-card" href="{% url 'publicaciones:lista' %}" data-carousel-slide>
+                    <span class="intro-rail-num">04 · Journal</span>
+                    <strong>Publicaciones &amp; guías</strong>
+                    <small>Notas, análisis y revistas sobre operación y diseño.</small>
+                    <span class="intro-rail-meta">{{ resumen_inicio.publicaciones }} publicaciones ↗</span>
+                </a>
+                <a class="intro-rail-card" href="{% url 'catalogo:galeria' %}" data-carousel-slide>
+                    <span class="intro-rail-num">05 · Galería</span>
+                    <strong>Estudio en movimiento</strong>
+                    <small>Recursos visuales, piezas de empaque y procesos reales.</small>
+                    <span class="intro-rail-meta">Ver multimedia ↗</span>
+                </a>
+                <a class="intro-rail-card" href="{% url 'contacto:formulario' %}" data-carousel-slide>
+                    <span class="intro-rail-num">06 · Contacto</span>
+                    <strong>Cotizar un proyecto</strong>
+                    <small>Cuéntanos qué necesitas resolver y armamos una propuesta.</small>
+                    <span class="intro-rail-meta">Iniciar proyecto ↗</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% if videos_estudio %}
+        <div class="studio-video-gallery" aria-labelledby="studio-videos-heading">
+            <div class="studio-video-heading">
+                <div>
+                    <p class="eyebrow">01.1 / El estudio en movimiento</p>
+                    <h3 id="studio-videos-heading">Galería de videos del estudio</h3>
+                </div>
+                <a class="text-link" href="{% url 'catalogo:galeria' %}?tipo=videos">Ver todos los videos <span>↗</span></a>
+            </div>
+            <div class="media-gallery studio-video-grid">
+                {% for recurso in videos_estudio %}
+                    {% if recurso.archivo %}
+                    <article class="media-card" data-reveal>
+                        <video controls preload="metadata" playsinline aria-label="Video: {{ recurso.nombre }}">
+                            <source src="{{ recurso.archivo.url }}">
+                            Tu navegador no puede reproducir este video.
+                        </video>
+                        <div class="media-card-caption">
+                            <h4>{{ recurso.nombre }}</h4>
+                            {% if recurso.destacado %}<span>Destacado</span>{% endif %}
+                        </div>
+                    </article>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</section>
+
+<section class="section offering-section" aria-labelledby="catalog-heading">
+    <div class="container">
+        <div class="grid-12 section-topline">
+            <div class="section-heading-copy"><p class="eyebrow">02 / El catálogo</p><h2 class="editorial-heading" id="catalog-heading">Diseñados para sentirse. Construidos para funcionar.</h2></div>
+            <a class="button button-dark" href="{% url 'catalogo:lista' %}">Explorar soluciones <span aria-hidden="true">↗</span></a>
+        </div>
+        {% if productos_destacados %}
+            <div class="product-grid product-grid-home">
+                {% for producto in productos_destacados %}
+                    {% include "componentes/tarjeta_producto.html" with producto=producto %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="product-grid product-grid-home">
+                {% for producto in catalogo_portada %}{% include "componentes/tarjeta_producto.html" with producto=producto %}{% endfor %}
+            </div>
+        {% endif %}
+        <p class="catalog-note">Cada proyecto se adapta a tu producto, equipo y momento. <a href="{% url 'contacto:formulario' %}">Hablemos del alcance ↗</a></p>
+    </div>
+</section>
+
+<section class="section operations-section">
+    <div class="container">
+        <div class="grid-12 section-topline">
+            <div class="section-heading-copy"><p class="eyebrow">03 / Operaciones que fluyen</p><h2 class="editorial-heading">El negocio detrás de la marca también merece diseño.</h2></div>
+            <p class="section-aside">Menos fricción diaria. Más claridad para decidir. Un sistema conectado a la manera real en que trabajas.</p>
+        </div>
+        <div class="operations-grid">
+            <a class="operation-card operation-card-large has-visual" href="{% url 'catalogo:lista' %}?categoria=sistemas-empresariales">
+                <img class="operation-image" src="{% static 'images/operacion-diaria.svg' %}" alt="" aria-hidden="true">
+                <span class="operation-number">A — Operación diaria</span><h3>Caja, inventario y turnos. En un mismo ritmo.</h3>
+                <span class="operation-tags">Punto de venta <i>·</i> Stock <i>·</i> Equipo</span><span class="operation-arrow">↗</span>
+            </a>
+            <a class="operation-card operation-card-warm has-visual" href="{% url 'catalogo:lista' %}?categoria=sistemas-empresariales">
+                <img class="operation-image" src="{% static 'images/crecimiento-erp-crm.svg' %}" alt="" aria-hidden="true">
+                <span class="operation-number">B — Crecimiento</span><h3>ERP, CRM y automatizaciones conectadas.</h3>
+                <span class="operation-tags">Datos <i>·</i> Procesos <i>·</i> Integraciones</span><span class="operation-arrow">↗</span>
+            </a>
+            <a class="operation-card operation-card-photo has-visual" href="{% url 'catalogo:lista' %}?categoria=experiencia-digital">
+                <img class="operation-image" src="{% static 'images/digital-catalog.svg' %}" alt="" aria-hidden="true">
+                <span class="operation-number">C — Experiencia digital</span><h3>Tu catálogo, listo para vender.</h3>
+                <span class="operation-tags">Comercio web <i>·</i> Conexión <i>·</i> Claridad</span><span class="operation-arrow">↗</span>
+            </a>
+        </div>
+        <p class="operations-footnote">Procesos íntegros, plazos visibles y presupuesto acordado antes de construir.</p>
+    </div>
+</section>
+
+<section class="craft-section cinematic-3d-section" aria-labelledby="craft-heading" data-cinematic-3d>
+    <div class="craft-sticky cinematic-sticky">
+        <div class="cinematic-vignette" aria-hidden="true"></div>
+        <div class="container craft-layout cinematic-layout">
+            <div class="craft-copy cinematic-copy">
+                <p class="eyebrow eyebrow-light">04 / Análisis &amp; Scroll 3D · Cinematic</p>
+                <h2 class="editorial-heading" id="craft-heading">Del plano a una<br><em>experiencia 3D.</em></h2>
+                <p>Combinamos análisis estratégico, estructura visual y sistemas reales en un recorrido interactivo donde cada capa trabaja en profundidad.</p>
+                <div class="cinematic-hud-bar">
+                    <span class="cinematic-hud-pill"><i aria-hidden="true"></i> CINEMATIC 3D · ACTIVO</span>
+                    <span class="cinematic-hud-progress" data-cinematic-percent>01 / 04</span>
+                </div>
+                <a class="text-link text-link-light" href="{% url 'catalogo:lista' %}?categoria=packaging">Explorar soluciones 3D &amp; packaging <span>↗</span></a>
+            </div>
+
+            <div class="sequence-visual cinematic-stage-wrap">
+                <div class="cinematic-stage-3d" data-cinematic-stage>
+                    <div class="cinematic-stage-glow" aria-hidden="true"></div>
+                    <div class="cinematic-stage-frame">
+                        <div class="sequence-art" role="img" aria-label="Secuencia 3D: plano técnico, estructura, sistema integrado y experiencia final"></div>
+                        <div class="cinematic-depth-badge is-top" aria-hidden="true">
+                            <span>CAPA 01</span>
+                            <strong>Análisis &amp; Estructura</strong>
+                        </div>
+                        <div class="cinematic-depth-badge is-bottom" aria-hidden="true">
+                            <span>RENDIMIENTO</span>
+                            <strong>3D · Tiempo real</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="cinematic-timeline-meta">
+                    <span class="sequence-caption">ANÁLISIS → ESTRUCTURA 3D → EXPERIENCIA CINEMATIC</span>
+                    <div class="sequence-progress"><span></span></div>
+                </div>
+            </div>
+
+            <div class="craft-steps cinematic-steps">
+                <article class="craft-step is-active"><span>01</span><h3>El plano</h3><p>Diagnóstico, tolerancias y arquitectura de datos antes del primer trazo.</p></article>
+                <article class="craft-step"><span>02</span><h3>El volumen 3D</h3><p>Jerarquía visual, profundidad y sistema coherente en cada punto de contacto.</p></article>
+                <article class="craft-step"><span>03</span><h3>El impacto</h3><p>Experiencia cinemática lista para convertir, medir y escalar tu marca.</p></article>
+            </div>
+        </div>
+
+        <div class="container cinematic-analysis-wrap">
+            <div class="cinematic-analysis-head">
+                <div>
+                    <span class="cinematic-analysis-label">Área de análisis · Scroll horizontal 3D</span>
+                    <h3>Capas de análisis que impulsan cada proyecto</h3>
+                </div>
+                <div class="cinematic-rail-controls">
+                    <button type="button" class="cinematic-rail-btn" data-analysis-prev aria-label="Tarjeta de análisis anterior">‹</button>
+                    <button type="button" class="cinematic-rail-btn" data-analysis-next aria-label="Siguiente tarjeta de análisis">›</button>
+                </div>
+            </div>
+            <div class="cinematic-analysis-viewport" data-analysis-viewport>
+                <div class="cinematic-analysis-track" data-analysis-track>
+                    <article class="analysis-3d-card is-active" data-analysis-card>
+                        <span class="analysis-3d-index">01 · DIAGNÓSTICO</span>
+                        <h4>Auditoría de marca y flujo</h4>
+                        <p>Mapeamos cuellos de botella comerciales, canales de contacto y métricas reales antes de diseñar.</p>
+                        <div class="analysis-3d-meter"><span style="width: 92%;"></span></div>
+                        <small>Claridad estratégica · 92%</small>
+                    </article>
+                    <article class="analysis-3d-card" data-analysis-card>
+                        <span class="analysis-3d-index">02 · ARQUITECTURA 3D</span>
+                        <h4>Diseño estructural y prototipo</h4>
+                        <p>Modelamos la experiencia visual, packaging y pantallas clave con profundidad y coherencia editorial.</p>
+                        <div class="analysis-3d-meter"><span style="width: 96%;"></span></div>
+                        <small>Precisión visual · 96%</small>
+                    </article>
+                    <article class="analysis-3d-card" data-analysis-card>
+                        <span class="analysis-3d-index">03 · CONVERSIÓN</span>
+                        <h4>Catálogo, carrito y presupuesto</h4>
+                        <p>Conectamos precios en USD, servicios y cotizador inteligente para acelerar decisiones de compra.</p>
+                        <div class="analysis-3d-meter"><span style="width: 89%;"></span></div>
+                        <small>Velocidad comercial · 89%</small>
+                    </article>
+                    <article class="analysis-3d-card" data-analysis-card>
+                        <span class="analysis-3d-index">04 · ESCALA &amp; SEGURIDAD</span>
+                        <h4>Despliegue, roles y analítica</h4>
+                        <p>Entorno blindado con 2FA, control de acceso por roles y monitoreo listo para crecer sin fricción.</p>
+                        <div class="analysis-3d-meter"><span style="width: 98%;"></span></div>
+                        <small>Estabilidad operativa · 98%</small>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section stacked-section">
+    <div class="container">
+        <div class="grid-12 section-topline">
+            <div class="section-heading-copy"><p class="eyebrow">05 / Cómo trabajamos</p><h2 class="editorial-heading">Intención en cada etapa. Sin sorpresas en el camino.</h2></div>
+            <a class="text-link" href="{% url 'servicios:lista' %}">Conoce los servicios <span>↗</span></a>
+        </div>
+        <div class="stacked-cards">
+            <article class="stack-card"><span class="stack-index">01</span><div><p class="eyebrow">Descubrir</p><h3>Entendemos el negocio antes de dibujar la solución.</h3></div><p>Objetivos, operación actual, restricciones y oportunidad.</p></article>
+            <article class="stack-card"><span class="stack-index">02</span><div><p class="eyebrow">Definir</p><h3>Alcance, tiempos y presupuesto claros desde el inicio.</h3></div><p>Una hoja de ruta entendible, revisable y acordada.</p></article>
+            <article class="stack-card"><span class="stack-index">03</span><div><p class="eyebrow">Diseñar & construir</p><h3>Prototipos rápidos. Decisiones con contexto.</h3></div><p>Iteraciones cortas con validación en cada hito.</p></article>
+            <article class="stack-card"><span class="stack-index">04</span><div><p class="eyebrow">Entregar & cuidar</p><h3>Documentamos, transferimos y seguimos cerca.</h3></div><p>Integridad de procesos incluso después del lanzamiento.</p></article>
+        </div>
+    </div>
+</section>
+
+{% if publicaciones %}
+<section class="section journal-section">
+    <div class="container">
+        <div class="grid-12 section-topline">
+            <div class="section-heading-copy"><p class="eyebrow">06 / Journal</p><h2 class="editorial-heading">Ideas que vale la pena compartir.</h2></div>
+            <a class="text-link" href="{% url 'publicaciones:lista' %}">Leer el journal <span>↗</span></a>
+        </div>
+        <div class="journal-grid">
+            {% for item in publicaciones %}{% include "componentes/tarjeta_contenido.html" with item=item etiqueta=item.get_tipo_display %}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="closing-cta">
+    <div class="container closing-grid">
+        <p class="eyebrow eyebrow-light">¿Tienes algo en mente?</p>
+        <h2>Hagamos que funcione.<br><em>Y que se sienta bien.</em></h2>
+        <a class="button button-paper" href="{% url 'contacto:formulario' %}" data-scramble>Cuéntame tu idea <span aria-hidden="true">↗</span></a>
+        <span class="closing-mark" aria-hidden="true">M.</span>
+    </div>
+</section>
+{% endblock %}

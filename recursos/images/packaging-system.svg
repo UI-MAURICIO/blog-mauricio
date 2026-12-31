@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+  <rect width="900" height="600" fill="#e8e1d3"/>
+  <circle cx="730" cy="120" r="220" fill="#d1d9ca"/>
+  <path d="M92 435h710" stroke="#b6a991" stroke-width="3"/>
+  <g transform="translate(234 115)">
+    <path d="m0 118 184-83 190 82-185 91z" fill="#f4ead6"/>
+    <path d="m0 118 189 90v211L0 325z" fill="#d7c2a0"/>
+    <path d="m189 208 185-91v208l-185 94z" fill="#b49168"/>
+    <path d="m0 118 184-83v81L0 198z" fill="#e7d7bd"/>
+    <path d="m184 35 190 82v82l-190-83z" fill="#c3a67e"/>
+    <path d="m30 151 130 62v128L30 279z" fill="#35584d"/>
+    <text x="49" y="228" font-family="Georgia,serif" font-size="18" letter-spacing="3" fill="#f1e7d6">FORMA</text>
+    <path d="m226 238 116-57v110l-116 57z" fill="#9d7956"/>
+    <path d="m245 256 77-38m-77 52 77-38m-77 52 54-27" stroke="#eddfc9" stroke-width="4" opacity=".8"/>
+  </g>
+  <path d="M120 487h652" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="8 12"/>
+</svg>

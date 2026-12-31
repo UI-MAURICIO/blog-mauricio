@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Simulador Sandbox {{ pago.codigo }} | Impulso Digital{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/pagos.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<section class="container pay-shell" style="max-width:740px;">
+    <div class="pay-receipt-sheet">
+        <div class="pay-sandbox-banner">
+            <strong>MODO SANDBOX (ENTORNO DE PRUEBAS):</strong> Todavía no hay llaves Live configuradas para <strong>{{ pago.get_metodo_display }}</strong>. Usa esta pantalla para probar el flujo completo de aprobación, generación de recibo y notificación sin cargo real.
+        </div>
+
+        <header class="pay-receipt-head">
+            <div>
+                <p class="pay-eyebrow" style="color:#a95c3c;">Simulador seguro · {{ pago.get_metodo_display }}</p>
+                <h1 style="margin:0;font-size:1.75rem;color:#0e3a2f;">Autorizar pago {{ pago.codigo }}</h1>
+                <p style="margin:0.3rem 0 0;color:#4a645c;">Presupuesto {{ pago.presupuesto.folio }} · {{ pago.get_modalidad_display }}</p>
+            </div>
+            <div style="text-align:right;">
+                <span style="display:block;font-size:0.78rem;text-transform:uppercase;color:#557068;">Monto a cobrar</span>
+                <strong style="font-size:1.9rem;color:#0e3a2f;">${{ pago.monto_usd|floatformat:"2u" }} USD</strong>
+            </div>
+        </header>
+
+        <dl class="pay-receipt-grid">
+            <div class="pay-receipt-box"><dt>Referencia de sesión</dt><dd>{{ pago.referencia_externa }}</dd></div>
+            <div class="pay-receipt-box"><dt>Pasarela simulada</dt><dd>{{ pago.get_metodo_display }}</dd></div>
+            <div class="pay-receipt-box"><dt>Estado actual</dt><dd>{{ pago.get_estado_display }}</dd></div>
+        </dl>
+
+        <form method="post" class="pay-submit-row">
+            {% csrf_token %}
+            <button class="pay-btn-ghost" type="submit" name="decision" value="cancelar">
+                <span>Simular cancelación</span>
+            </button>
+            <button class="pay-btn-primary" type="submit" name="decision" value="aprobar">
+                <span>Aprobar pago sandbox (${{ pago.monto_usd|floatformat:"2u" }} USD)</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+        </form>
+    </div>
+</section>
+{% endblock %}

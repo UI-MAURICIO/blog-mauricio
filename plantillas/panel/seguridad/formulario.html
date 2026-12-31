@@ -1,0 +1,24 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}{{ titulo_formulario }} | Usuarios y permisos{% endblock %}
+{% block meta_description %}{{ descripcion_formulario }}{% endblock %}
+{% block panel_heading %}{{ titulo_formulario }}{% endblock %}
+{% block breadcrumb_current %}{{ titulo_formulario }}{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading"><div><p class="dash-eyebrow">Usuarios y permisos</p><h1>{{ titulo_formulario }}</h1><p>{{ descripcion_formulario }}</p></div></section>
+<form class="panel-card panel-editor-form" method="post" data-loading-form>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="panel-form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="panel-form-grid">
+        {% for field in form %}
+            <div class="panel-form-field{% if field.field.widget.allow_multiple_selected or field.name == 'permissions' %} panel-form-field-wide{% endif %}">
+                {{ field.label_tag }}{{ field }}
+                {% if field.help_text %}<p class="panel-form-help">{{ field.help_text }}</p>{% endif %}
+                {% if field.errors %}<div class="panel-form-errors" role="alert">{{ field.errors }}</div>{% endif %}
+            </div>
+        {% endfor %}
+    </div>
+    <div class="panel-form-actions"><button class="panel-button panel-button-primary" type="submit" data-loading-submit data-loading-label="Guardando…">Guardar cambios</button><a class="panel-button panel-button-secondary" href="{% url seccion_url %}">Cancelar</a></div>
+</form>
+{% endblock %}

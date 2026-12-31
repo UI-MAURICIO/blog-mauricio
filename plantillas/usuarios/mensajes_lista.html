@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mis mensajes | Impulso Digital{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/cliente.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="container client-shell">
+    <header class="client-hero">
+        <div>
+            <p class="client-hero-eyebrow">Clientes · Mensajería comercial</p>
+            <h1>Bandeja de consultas y cotizaciones.</h1>
+            <p class="client-hero-copy">Todas tus conversaciones con el estudio sincronizadas en tiempo real con acuse de lectura y seguimiento multicanal.</p>
+        </div>
+        <div class="client-hero-actions">
+            <a class="client-cta-primary" href="{% url 'usuarios:mensaje_nuevo' %}">
+                <span>Nueva consulta</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+            <a class="client-cta-ghost" href="{% url 'usuarios:espacio' %}">
+                <span>Volver a mi cuenta</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <section class="client-card" aria-labelledby="inbox-list-title">
+        <div class="client-card-head">
+            <h2 id="inbox-list-title">Conversaciones</h2>
+            <span class="client-card-caption">{{ page_obj.paginator.count }} en total</span>
+        </div>
+        {% if solicitudes %}
+            <ul class="client-thread-list">
+                {% for item in solicitudes %}
+                    <li>
+                        <a class="client-thread-card" href="{% url 'usuarios:mensaje_detalle' item.pk %}">
+                            <div class="client-thread-top">
+                                <span class="client-thread-meta">
+                                    #{{ item.pk }} · {{ item.get_estado_display }} · {{ item.get_canal_preferido_display }}
+                                    {% if item.producto %} · {{ item.producto.nombre }}{% endif %}
+                                </span>
+                                <time datetime="{{ item.actualizado|date:'c' }}" class="client-card-caption">{{ item.actualizado|date:"d/m/Y H:i" }}</time>
+                            </div>
+                            <h3>{{ item.asunto }}</h3>
+                            <p>{{ item.mensaje|truncatechars:200 }}</p>
+                            <div class="client-thread-foot">
+                                <span>{{ item.total_respuestas }} respuesta{{ item.total_respuestas|pluralize:"s" }}</span>
+                                <span class="client-thread-open">
+                                    <span>Abrir conversación</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                                </span>
+                            </div>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% include "componentes/paginacion.html" %}
+        {% else %}
+            <div class="client-empty-box">
+                <p>Aún no has iniciado ninguna conversación.</p>
+                <a class="client-cta-primary" href="{% url 'usuarios:mensaje_nuevo' %}">
+                    <span>Enviar primera consulta</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

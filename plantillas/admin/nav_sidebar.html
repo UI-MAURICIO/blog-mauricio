@@ -1,0 +1,114 @@
+{% load i18n %}
+<button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" aria-label="{% translate 'Toggle navigation' %}"></button>
+<button class="studio-mobile-nav-trigger" type="button" data-admin-nav-open aria-expanded="false" aria-controls="nav-sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <span>Módulos del estudio</span>
+</button>
+<div class="studio-sidebar-backdrop" data-admin-nav-close hidden></div>
+<nav class="sticky studio-admin-sidebar" id="nav-sidebar" aria-label="{% translate 'Sidebar' %}">
+    <div class="studio-sidebar-head">
+        <div class="studio-sidebar-head-row">
+            <span class="studio-sidebar-eyebrow">Estructura del estudio</span>
+            <button class="studio-sidebar-close" type="button" data-admin-nav-close aria-label="Cerrar menú lateral">×</button>
+        </div>
+        <a class="studio-sidebar-overview{% if request.resolver_match.url_name == 'index' %} is-active{% endif %}" href="{% url 'admin:index' %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Centro de administración</span>
+        </a>
+    </div>
+
+    <div class="studio-sidebar-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+        <input type="search" id="nav-filter" placeholder="Filtrar módulos…" aria-label="{% translate 'Filter navigation items' %}">
+    </div>
+
+    {% if available_apps %}
+        <div class="studio-sidebar-groups">
+            {% for app in available_apps %}
+                <div class="app-{{ app.app_label }} module studio-sidebar-group{% if app.app_url in request.path|urlencode %} current-app{% endif %}">
+                    <table>
+                        <caption>
+                            <a href="{{ app.app_url }}" class="section">{{ app.name }}</a>
+                        </caption>
+                        <thead class="studio-visually-hidden">
+                            <tr>
+                                <th scope="col">{% translate 'Model name' %}</th>
+                                <th scope="col">{% translate 'Add link' %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for model in app.models %}
+                                {% with model_name=model.object_name|lower %}
+                                    <tr class="model-{{ model_name }}{% if model.admin_url in request.path|urlencode %} current-model{% endif %}">
+                                        <th scope="row" id="sidebar-{{ app.app_label }}-{{ model_name }}">
+                                            {% if model.admin_url %}
+                                                <a href="{{ model.admin_url }}"{% if model.admin_url in request.path|urlencode %} aria-current="page"{% endif %}>{{ model.name }}</a>
+                                            {% else %}
+                                                <span>{{ model.name }}</span>
+                                            {% endif %}
+                                        </th>
+                                        <td class="studio-sidebar-add-cell">
+                                            {% if model.add_url %}
+                                                <a href="{{ model.add_url }}" class="studio-sidebar-add" title="Añadir {{ model.name|lower }}" aria-label="Añadir {{ model.name|lower }}" aria-describedby="sidebar-{{ app.app_label }}-{{ model_name }}">+</a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endwith %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="studio-sidebar-empty">{% translate 'You don’t have permission to view or edit anything.' %}</p>
+    {% endif %}
+
+    <div class="studio-sidebar-footer">
+        {% if user.is_superuser %}
+            <a href="{% url 'panel:inicio' %}">
+                <span>Panel privado</span>
+                <svg class="admin-icon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7"/>
+                    <path d="M7 7h10v10"/>
+                </svg>
+            </a>
+            <a href="{% url 'panel:documentacion' %}">
+                <span>Guías del sistema</span>
+                <svg class="admin-icon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7"/>
+                    <path d="M7 7h10v10"/>
+                </svg>
+            </a>
+        {% endif %}
+        <a href="{% url 'inicio:principal' %}">
+            <span>Sitio público</span>
+            <svg class="admin-icon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7"/>
+                <path d="M7 7h10v10"/>
+            </svg>
+        </a>
+    </div>
+</nav>
+<script>
+(() => {
+    const sidebar = document.getElementById("nav-sidebar");
+    const openBtn = document.querySelector("[data-admin-nav-open]");
+    const backdrop = document.querySelector(".studio-sidebar-backdrop");
+    const closeBtns = document.querySelectorAll("[data-admin-nav-close]");
+    if (!sidebar || !openBtn) return;
+
+    const setOpen = (isOpen) => {
+        sidebar.classList.toggle("is-mobile-open", isOpen);
+        openBtn.setAttribute("aria-expanded", String(isOpen));
+        if (backdrop) backdrop.hidden = !isOpen;
+        document.body.classList.toggle("studio-nav-open", isOpen);
+    };
+
+    openBtn.addEventListener("click", () => setOpen(!sidebar.classList.contains("is-mobile-open")));
+    closeBtns.forEach((btn) => btn.addEventListener("click", () => setOpen(false)));
+    document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && sidebar.classList.contains("is-mobile-open")) setOpen(false);
+    });
+})();
+</script>

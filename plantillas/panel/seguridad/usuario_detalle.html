@@ -1,0 +1,36 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}{{ usuario.username }} | Usuarios{% endblock %}
+{% block meta_description %}Consulta la cuenta y sus permisos asignados.{% endblock %}
+{% block panel_heading %}Detalle de usuario{% endblock %}
+{% block breadcrumb_current %}{{ usuario.username }}{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading">
+    <div><p class="dash-eyebrow">Cuenta de usuario</p><h1>{{ usuario.get_full_name|default:usuario.username }}</h1><p>@{{ usuario.username }} · {{ usuario.email|default:"Sin correo electrónico" }}</p></div>
+    <div class="panel-button-row">
+        {% if not usuario.is_superuser %}
+            <a class="panel-button panel-button-secondary" href="{% url 'panel:usuario_editar' usuario.pk %}">Editar cuenta</a>
+            <a class="panel-button panel-button-secondary" href="{% url 'panel:usuario_contrasena' usuario.pk %}">Cambiar contraseña</a>
+            {% if usuario.pk != request.user.pk %}<a class="panel-button panel-button-danger-outline" href="{% url 'panel:usuario_eliminar' usuario.pk %}">Eliminar</a>{% endif %}
+        {% else %}
+            <a class="panel-button panel-button-secondary" href="{% url 'admin:auth_user_change' usuario.pk %}">Gestionar en Django Admin ↗</a>
+        {% endif %}
+    </div>
+</section>
+{% if usuario.is_superuser %}<p class="panel-message panel-message-warning" role="status">Las cuentas superusuario se gestionan desde Django Admin para prevenir cambios que puedan bloquear el acceso administrativo.</p>{% endif %}
+<section class="panel-card panel-publication-detail" aria-label="Información y permisos de la cuenta">
+    <div class="panel-detail-status"><span class="panel-status{% if not usuario.is_active %} panel-status-archivado{% endif %}">{% if usuario.is_active %}Cuenta activa{% else %}Cuenta inactiva{% endif %}</span><span>{% if usuario.is_superuser %}Superusuario{% elif usuario.is_staff %}Acceso al Admin{% else %}Cuenta estándar{% endif %}</span></div>
+    <dl class="panel-security-facts">
+        <div><dt>Nombre de usuario</dt><dd>{{ usuario.username }}</dd></div>
+        <div><dt>Correo electrónico</dt><dd>{{ usuario.email|default:"—" }}</dd></div>
+        <div><dt>Último acceso</dt><dd>{{ usuario.last_login|date:"d/m/Y H:i"|default:"Nunca" }}</dd></div>
+        <div><dt>Fecha de alta</dt><dd>{{ usuario.date_joined|date:"d/m/Y H:i" }}</dd></div>
+    </dl>
+    <div class="panel-taxonomy">
+        <div><h2>Grupos</h2><ul>{% for grupo in usuario.groups.all %}<li><a href="{% url 'panel:grupo_editar' grupo.pk %}">{{ grupo.name }}</a> · {{ grupo.permissions.count }} permiso{{ grupo.permissions.count|pluralize:"s" }}</li>{% empty %}<li>Sin grupos asignados.</li>{% endfor %}</ul></div>
+        <div><h2>Permisos directos</h2><ul>{% for permiso in permisos_directos %}<li>{{ permiso.name }} <span class="panel-table-subtitle">({{ permiso.content_type.app_label }}.{{ permiso.codename }})</span></li>{% empty %}<li>Sin permisos directos.</li>{% endfor %}</ul></div>
+    </div>
+</section>
+<p class="panel-filter-actions"><a href="{% url 'panel:usuarios' %}">← Volver a usuarios</a><a href="{% url 'panel:grupos' %}">Administrar grupos</a></p>
+{% endblock %}

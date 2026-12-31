@@ -1,0 +1,165 @@
+{% extends "panel/base_panel.html" %}
+{% load static %}
+
+{% block title %}Alertas al teléfono y WhatsApp | Panel Impulso Digital{% endblock %}
+{% block breadcrumb_current %}Alertas móvil y WhatsApp{% endblock %}
+{% block panel_heading %}Alertas y redes{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/pagos.css' %}?v=2">
+{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading">
+    <div>
+        <p class="dash-eyebrow">Mensajería en tiempo real conectada a tu celular</p>
+        <h1>Alertas móviles, WhatsApp y redes</h1>
+        <p>Cada consulta, presupuesto, mensaje del chat en vivo o pago reportado dispara avisos instantáneos por todos los canales activos.</p>
+    </div>
+    <form method="post" class="panel-heading-actions">
+        {% csrf_token %}
+        <button class="panel-button panel-button-primary" type="submit">
+            <span>Enviar alerta de prueba</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+    </form>
+</section>
+<div style="display:grid;gap:1.25rem;">
+
+    {% if agentes_sistema %}
+    <section class="pay-card" aria-labelledby="agentes-sistema-heading">
+        <h2 id="agentes-sistema-heading" style="margin:0 0 0.45rem;font-size:1.08rem;color:#0e3a2f;">Estado integral de los agentes del sistema</h2>
+        <p style="margin:0 0 1rem;color:#4a645c;font-size:0.9rem;">Verificación en vivo de los agentes internos, preguntas frecuentes, respuestas inmediatas hacia redes sociales, chat B2B y cotizador.</p>
+        <div class="pay-receipt-grid">
+            {% for agente in agentes_sistema %}
+                <div class="pay-receipt-box" style="min-width:0;max-width:100%;">
+                    <dt style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+                        <span>{{ agente.nombre }}</span>
+                        <span class="pay-status-pill {% if agente.estado == 'activo' %}is-aprobado{% elif agente.estado == 'respaldo' %}is-reembolsado{% else %}is-pendiente{% endif %}">
+                            {{ agente.etiqueta_estado }}
+                        </span>
+                    </dt>
+                    <dd style="margin-top:0.45rem;font-size:0.86rem;font-weight:500;color:#26443b;line-height:1.45;">
+                        {{ agente.detalle }}
+                        <span style="display:block;margin-top:0.35rem;font-size:0.74rem;color:#5b6d67;">Ruta: <code>{{ agente.ruta }}</code></span>
+                    </dd>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="pay-receipt-grid">
+        <div class="pay-receipt-box">
+            <dt>WhatsApp Cloud API (Meta)</dt>
+            <dd>
+                {% if canales_alerta.whatsapp_cloud %}
+                    <span class="pay-status-pill is-aprobado">Activo · +{{ canales_alerta.whatsapp_destino }}</span>
+                {% else %}
+                    <span class="pay-status-pill is-pendiente">Pendiente de token en .env</span>
+                {% endif %}
+            </dd>
+        </div>
+        <div class="pay-receipt-box">
+            <dt>WhatsApp directo (CallMeBot)</dt>
+            <dd>
+                {% if canales_alerta.whatsapp_callmebot %}
+                    <span class="pay-status-pill is-aprobado">Activo · +{{ canales_alerta.whatsapp_destino }}</span>
+                {% elif canales_alerta.whatsapp_cloud %}
+                    <span class="pay-status-pill is-reembolsado">Opcional (WhatsApp Cloud activo)</span>
+                {% else %}
+                    <span class="pay-status-pill is-pendiente">Opcional (CALLMEBOT_API_KEY)</span>
+                {% endif %}
+            </dd>
+        </div>
+        <div class="pay-receipt-box">
+            <dt>Push móvil instantáneo (Telegram)</dt>
+            <dd>
+                {% if canales_alerta.telegram %}
+                    <span class="pay-status-pill is-aprobado">Conectado</span>
+                {% else %}
+                    <span class="pay-status-pill is-pendiente">Pendiente TELEGRAM_BOT_TOKEN</span>
+                {% endif %}
+            </dd>
+        </div>
+        <div class="pay-receipt-box">
+            <dt>Push móvil (ntfy.sh / Proxmox)</dt>
+            <dd>
+                {% if canales_alerta.ntfy %}
+                    <span class="pay-status-pill is-aprobado">Conectado</span>
+                {% else %}
+                    <span class="pay-status-pill is-pendiente">Pendiente NTFY_TOPIC_URL</span>
+                {% endif %}
+            </dd>
+        </div>
+        <div class="pay-receipt-box">
+            <dt>Webhook (Evolution API / n8n)</dt>
+            <dd>
+                {% if canales_alerta.webhook %}
+                    <span class="pay-status-pill is-aprobado">Conectado</span>
+                {% else %}
+                    <span class="pay-status-pill is-pendiente">Opcional (ALERT_WEBHOOK_URL)</span>
+                {% endif %}
+            </dd>
+        </div>
+        <div class="pay-receipt-box">
+            <dt>Correo SMTP real</dt>
+            <dd>
+                {% if canales_alerta.smtp %}
+                    <span class="pay-status-pill is-aprobado">SMTP · {{ email_destino }}</span>
+                {% else %}
+                    <span class="pay-status-pill is-pendiente">Modo consola (falta DJANGO_EMAIL_HOST)</span>
+                {% endif %}
+            </dd>
+        </div>
+    </section>
+
+    <section class="pay-card">
+        <h2 style="margin:0 0 0.45rem;font-size:1.08rem;color:#0e3a2f;">Redes sociales y canales visibles en tu página web</h2>
+        <p style="margin:0 0 1rem;color:#4a645c;font-size:0.9rem;">Los canales que completes aquí aparecen automáticamente en el pie de página, en el botón flotante de contacto y en la sección de presupuestos.</p>
+        <form method="post" style="display:grid;gap:0.95rem;">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="guardar_redes">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0.9rem;min-width:0;">
+                <div class="pay-field"><label for="id_whatsapp_numero">{{ redes_form.whatsapp_numero.label }}</label>{{ redes_form.whatsapp_numero }}</div>
+                <div class="pay-field"><label for="id_whatsapp_mensaje">{{ redes_form.whatsapp_mensaje.label }}</label>{{ redes_form.whatsapp_mensaje }}</div>
+                <div class="pay-field"><label for="id_instagram">{{ redes_form.instagram.label }}</label>{{ redes_form.instagram }}</div>
+                <div class="pay-field"><label for="id_telegram">{{ redes_form.telegram.label }}</label>{{ redes_form.telegram }}</div>
+                <div class="pay-field"><label for="id_facebook">{{ redes_form.facebook.label }}</label>{{ redes_form.facebook }}</div>
+                <div class="pay-field"><label for="id_tiktok">{{ redes_form.tiktok.label }}</label>{{ redes_form.tiktok }}</div>
+                <div class="pay-field"><label for="id_linkedin">{{ redes_form.linkedin.label }}</label>{{ redes_form.linkedin }}</div>
+                <div class="pay-field"><label for="id_youtube">{{ redes_form.youtube.label }}</label>{{ redes_form.youtube }}</div>
+                <div class="pay-field"><label for="id_x_twitter">{{ redes_form.x_twitter.label }}</label>{{ redes_form.x_twitter }}</div>
+                <div class="pay-field"><label for="id_correo_publico">{{ redes_form.correo_publico.label }}</label>{{ redes_form.correo_publico }}</div>
+            </div>
+            <div>
+                <button class="pay-btn-primary" type="submit">Guardar redes sociales en el sitio</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="pay-card">
+        <h2 style="margin:0 0 0.9rem;font-size:1.08rem;color:#0e3a2f;">Guía rápida de activación en tu archivo <code>.env</code></h2>
+        <div style="display:grid;gap:1rem;color:#26443b;font-size:0.93rem;line-height:1.55;">
+            <div>
+                <strong>1. Recibir mensajes directo en tu WhatsApp personal (+{{ whatsapp_numero|default:"584241337866" }}) en 1 minuto (CallMeBot):</strong><br>
+                Guarda el contacto oficial de CallMeBot, envía <code>I allow callmebot to send me messages</code> por WhatsApp, y pega la clave que te responda en:<br>
+                <code>CALLMEBOT_WHATSAPP_PHONE={{ whatsapp_numero|default:"584241337866" }}</code> y <code>CALLMEBOT_API_KEY=tu_clave</code>.
+            </div>
+            <div>
+                <strong>2. WhatsApp Business oficial (Meta Cloud API):</strong><br>
+                Configura <code>WHATSAPP_PHONE_NUMBER_ID</code>, <code>WHATSAPP_ACCESS_TOKEN</code> y <code>WHATSAPP_ALERT_TO={{ whatsapp_numero|default:"584241337866" }}</code> (opcionalmente <code>WHATSAPP_TEMPLATE_NAME</code> para alertas fuera de la ventana de 24 h).
+            </div>
+            <div>
+                <strong>3. Notificaciones Push instantáneas al celular (Telegram o ntfy):</strong><br>
+                Crea un bot en <code>@BotFather</code> y coloca <code>TELEGRAM_BOT_TOKEN</code> + <code>TELEGRAM_CHAT_ID</code>, o instala la app <strong>ntfy</strong> en tu celular y agrega <code>NTFY_TOPIC_URL=https://ntfy.sh/tu-canal-privado</code>.
+            </div>
+            <div>
+                <strong>4. Correo SMTP real (Gmail / Dominio propio):</strong><br>
+                Configura <code>DJANGO_EMAIL_HOST=smtp.gmail.com</code>, <code>DJANGO_EMAIL_PORT=587</code>, <code>DJANGO_EMAIL_USE_TLS=true</code>, <code>DJANGO_EMAIL_HOST_USER</code>, <code>DJANGO_EMAIL_HOST_PASSWORD</code> (contraseña de aplicación) y <code>DJANGO_CONTACTO_NOTIFICACION_EMAIL</code>.
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

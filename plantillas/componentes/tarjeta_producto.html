@@ -1,0 +1,32 @@
+{% load static %}
+<article
+    class="product-card"
+    data-product-card
+    data-product-id="producto:{{ producto.slug }}"
+    data-product-slug="{{ producto.slug }}"
+    data-item-type="producto"
+    data-product-name="{{ producto.nombre }}"
+    data-item-price="{{ producto.precio_usd|floatformat:'2u' }}"
+    data-item-labor="{{ producto.mano_obra_usd|floatformat:'2u' }}"
+    data-item-billing="{{ producto.get_modelo_cobro_display }}"
+    data-product-url="{{ producto.get_absolute_url }}"
+    data-product-image="{% if producto.imagen %}{{ producto.imagen.archivo.url }}{% elif producto.estilo == 'systems' %}{% static 'images/systems-dashboard.svg' %}{% elif producto.estilo == 'label' %}{% static 'images/vintage-label.svg' %}{% elif producto.estilo == 'digital' %}{% static 'images/digital-catalog.svg' %}{% else %}{% static 'images/packaging-system.svg' %}{% endif %}"
+>
+    <a class="product-image" href="{{ producto.get_absolute_url }}" aria-label="Ver {{ producto.nombre }}">
+        {% include "componentes/imagen_producto.html" with producto=producto %}
+        <span class="product-image-index">{% if producto.destacado %}SELECCIÓN DEL ESTUDIO{% else %}{{ producto.get_estilo_display }}{% endif %}</span>
+        <span class="product-image-arrow" aria-hidden="true">↗</span>
+    </a>
+    <div class="product-card-body">
+        <div class="product-card-meta">
+            <span>{{ producto.categoria.nombre|default:"Diseño & sistemas" }}</span>
+            <span class="product-price-label">{% if producto.precio_desde %}${{ producto.precio_desde|floatformat:"2u" }} USD{% else %}A medida{% endif %}</span>
+        </div>
+        <h3><a href="{{ producto.get_absolute_url }}">{{ producto.nombre }}</a></h3>
+        <p>{{ producto.resumen }}</p>
+        <div class="product-card-actions">
+            <a class="product-detail-link" href="{{ producto.get_absolute_url }}">Ver detalles <span>↗</span></a>
+            <button class="add-button tooltip" type="button" data-cart-add data-tooltip="Añadir al carrito y sumar al presupuesto" aria-label="Añadir {{ producto.nombre }} a tu carrito" data-testid="add-to-cart-{{ producto.slug }}"><span aria-hidden="true">+</span> Añadir</button>
+        </div>
+    </div>
+</article>

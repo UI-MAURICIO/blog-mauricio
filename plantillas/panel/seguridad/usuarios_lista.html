@@ -1,0 +1,112 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Usuarios | Panel{% endblock %}
+{% block meta_description %}Administra cuentas, grupos y acceso al sitio.{% endblock %}
+{% block panel_heading %}Usuarios y permisos{% endblock %}
+{% block breadcrumb_current %}Usuarios{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading">
+    <div><p class="dash-eyebrow">Acceso y equipo</p><h1>Usuarios</h1><p>Administra cuentas, pertenencia a grupos y permisos con el mínimo privilegio.</p></div>
+    <a class="panel-button panel-button-primary" href="{% url 'panel:usuario_nuevo' %}">Crear usuario</a>
+</section>
+<div class="panel-button-row" aria-label="Gestión de permisos">
+    <a class="panel-button panel-button-secondary" href="{% url 'panel:grupos' %}">Grupos y roles</a>
+    <a class="panel-button panel-button-secondary" href="{% url 'panel:permisos_catalogo' %}">Catálogo de permisos</a>
+</div>
+<section class="dash-section" aria-labelledby="users-overview-title">
+    <div class="dash-section-heading">
+        <div><p class="dash-eyebrow">01 / Acceso y equipo</p><h2 id="users-overview-title">Resumen de cuentas</h2></div>
+        <span class="dash-card-caption">Cifras actuales de la base de datos</span>
+    </div>
+    <div class="dash-stats">
+        {% for metrica in metricas_usuarios %}
+            <a class="dash-stat" href="{{ metrica.url }}">
+                <span>{{ metrica.etiqueta }}</span>
+                <strong>{{ metrica.total }}</strong>
+                <small>{{ metrica.descripcion }}</small>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+<section class="dash-section" aria-labelledby="users-modules-title">
+    <div class="dash-section-heading">
+        <div><p class="dash-eyebrow">02 / Gestión del sitio</p><h2 id="users-modules-title">Accesos rápidos</h2></div>
+        <span class="dash-card-caption">Módulos de administración</span>
+    </div>
+    <nav class="dash-module-grid" aria-label="Accesos a módulos">
+        <a class="panel-button panel-button-secondary" href="{% url 'panel:publicaciones' %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 4.5v17M9 7h7M9 11h7"/></svg>
+            <span>Publicaciones y revistas</span><span aria-hidden="true">↗</span>
+        </a>
+        <a class="panel-button panel-button-secondary" href="{% url 'panel:proyectos' %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>
+            <span>Proyectos</span><span aria-hidden="true">↗</span>
+        </a>
+        <a class="panel-button panel-button-secondary" href="{% url 'panel:servicios' %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M6 14l4-4 3 3 5-7"/><path d="M15 6h3v3"/></svg>
+            <span>Servicios</span><span aria-hidden="true">↗</span>
+        </a>
+        <a class="panel-button panel-button-secondary" href="{% url 'panel:mensajes_contacto' %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H8l-4 4z"/><path d="M8 9h8M8 13h5"/></svg>
+            <span>Contacto</span><span aria-hidden="true">↗</span>
+        </a>
+        <a class="panel-button panel-button-secondary" href="{% url 'panel:catalogo_categorias' %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 13 20 3 10V3h7z"/><circle cx="7.5" cy="7.5" r="1"/></svg>
+            <span>Categorías</span><span aria-hidden="true">↗</span>
+        </a>
+        <a class="panel-button panel-button-secondary" href="{% url 'panel:catalogo_etiquetas' %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 13 20 3 10V3h7z"/><circle cx="7.5" cy="7.5" r="1"/><path d="M15 4v5m-2.5-2.5h5"/></svg>
+            <span>Etiquetas</span><span aria-hidden="true">↗</span>
+        </a>
+        <a class="panel-button panel-button-secondary" href="{% url 'panel:catalogo_recursos' %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+            <span>Recursos multimedia</span><span aria-hidden="true">↗</span>
+        </a>
+    </nav>
+</section>
+<section class="panel-card" aria-labelledby="users-list-title">
+    <div class="panel-list-summary"><h2 id="users-list-title">Cuentas</h2><span>{{ page_obj.paginator.count }} resultado{{ page_obj.paginator.count|pluralize:"s" }} · {{ total_usuarios }} en total</span></div>
+    <form class="panel-filters" method="get" role="search">
+        <label><span>Buscar</span><input class="panel-form-control" type="search" name="q" value="{{ filtros.q }}" placeholder="Usuario, nombre o correo"></label>
+        <label><span>Estado</span><select class="panel-form-control" name="estado"><option value="">Todos</option><option value="activo"{% if filtros.estado == "activo" %} selected{% endif %}>Activos</option><option value="inactivo"{% if filtros.estado == "inactivo" %} selected{% endif %}>Inactivos</option></select></label>
+        <label><span>Rol</span><select class="panel-form-control" name="tipo"><option value="">Todos</option><option value="superusuario"{% if filtros.tipo == "superusuario" %} selected{% endif %}>Superusuario Root</option><option value="administrador"{% if filtros.tipo == "administrador" or filtros.tipo == "staff" %} selected{% endif %}>Administradores</option><option value="cliente"{% if filtros.tipo == "cliente" or filtros.tipo == "usuario" %} selected{% endif %}>Clientes</option></select></label>
+        <div class="panel-filter-actions"><button class="panel-button panel-button-secondary" type="submit">Aplicar</button>{% if filtros.q or filtros.estado or filtros.tipo %}<a href="{% url 'panel:usuarios' %}">Limpiar</a>{% endif %}</div>
+    </form>
+    {% if usuarios %}
+        <div class="panel-table-scroll"><table class="panel-table">
+            <thead><tr><th scope="col">Cuenta</th><th scope="col">Correo</th><th scope="col">Grupos</th><th scope="col">Estado</th><th scope="col">Nivel</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+            <tbody>{% for usuario in usuarios %}<tr>
+                <th scope="row"><a class="panel-table-title" href="{% url 'panel:usuario_detalle' usuario.pk %}">{{ usuario.username }}</a><span class="panel-table-subtitle">{{ usuario.get_full_name|default:"Sin nombre" }}</span></th>
+                <td>{{ usuario.email|default:"—" }}</td>
+                <td>{% for grupo in usuario.groups.all %}{{ grupo.name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="panel-table-subtitle">Sin grupos</span>{% endfor %}</td>
+                <td><span class="panel-status{% if not usuario.is_active %} panel-status-archivado{% endif %}">{% if usuario.is_active %}Activa{% else %}Inactiva{% endif %}</span></td>
+                <td>{% if usuario.is_superuser %}Superusuario Root{% elif usuario.is_staff %}Administrador{% else %}Cliente{% endif %}</td>
+                <td><a class="panel-table-action" href="{% url 'panel:usuario_detalle' usuario.pk %}">Consultar <span aria-hidden="true">↗</span></a></td>
+            </tr>{% endfor %}</tbody>
+        </table></div>
+        {% if is_paginated %}<nav class="panel-pagination" aria-label="Paginación de usuarios"><span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}{% if page_obj.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}</div></nav>{% endif %}
+    {% else %}
+        <div class="panel-empty" role="status"><span aria-hidden="true">—</span>{% if filtros.q or filtros.estado or filtros.tipo %}<h2>No hay cuentas para esos filtros</h2><p>Ajusta los criterios o limpia la búsqueda.</p><a class="panel-button panel-button-secondary" href="{% url 'panel:usuarios' %}">Limpiar filtros</a>{% else %}<h2>Aún no hay cuentas</h2><p>Crea una cuenta para iniciar el equipo de trabajo.</p><a class="panel-button panel-button-primary" href="{% url 'panel:usuario_nuevo' %}">Crear usuario</a>{% endif %}</div>
+    {% endif %}
+</section>
+<section class="dash-card dash-recent" aria-labelledby="users-activity-title">
+    <div class="dash-section-heading">
+        <div><p class="dash-eyebrow">03 / Seguimiento</p><h2 id="users-activity-title">Actividad reciente</h2></div>
+        <span class="dash-card-caption">Acciones de tu cuenta registradas en Django Admin</span>
+    </div>
+    {% if actividades_recientes %}
+        <div class="dash-message-list">
+            {% for actividad in actividades_recientes %}
+                {% if actividad.url %}<a class="dash-message" href="{{ actividad.url }}">{% else %}<div class="dash-message">{% endif %}
+                    <span class="dash-message-status">{{ actividad.tipo }}</span>
+                    <span><strong>{{ actividad.entrada.object_repr }}</strong><small>{{ actividad.entrada.content_type.name|default:"Registro"|capfirst }}</small></span>
+                    <time datetime="{{ actividad.entrada.action_time|date:'c' }}">{{ actividad.entrada.action_time|date:"d/m/Y H:i" }}</time>
+                {% if actividad.url %}</a>{% else %}</div>{% endif %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="dash-empty">Aún no hay actividad registrada para tu cuenta en Django Admin.</p>
+    {% endif %}
+</section>
+{% endblock %}

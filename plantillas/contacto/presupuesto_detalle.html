@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Presupuesto {{ presupuesto.folio }} | Impulso Digital{% endblock %}
+{% block meta_description %}Presupuesto desglosado {{ presupuesto.folio }} en dólares estadounidenses (USD) con productos, servicios y mano de obra.{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/presupuesto.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/pagos.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<section class="section container quote-doc-shell" data-clear-cart>
+    <div class="quote-doc-actions no-print">
+        <a class="quote-btn-ghost" href="{% url 'contacto:formulario' %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Nuevo presupuesto</span>
+        </a>
+        <div class="quote-doc-actions-right">
+            {% if es_dueno %}
+                <a class="quote-btn-ghost" href="{% url 'usuarios:mensaje_detalle' presupuesto.solicitud.pk %}">
+                    <span>Abrir chat en vivo</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </a>
+            {% elif es_equipo and presupuesto.solicitud %}
+                <a class="quote-btn-ghost" href="{% url 'panel:mensaje_contacto_detalle' presupuesto.solicitud.pk %}">
+                    <span>Ver en panel de atención</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </a>
+            {% endif %}
+            {% if whatsapp_presupuesto_url %}
+                <a class="quote-btn-whatsapp" href="{{ whatsapp_presupuesto_url }}" target="_blank" rel="noopener noreferrer">
+                    <span>Enviar por WhatsApp</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </a>
+            {% endif %}
+            {% if resumen_pagos.puede_pagar %}
+                <a class="pay-btn-primary" href="{% url 'pagos:checkout' presupuesto.pk presupuesto.token %}">
+                    <span>Pagar presupuesto / Anticipo</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </a>
+            {% endif %}
+            <button class="quote-btn-primary" type="button" onclick="window.print()">
+                <span>Imprimir / Guardar PDF</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <article class="quote-sheet">
+        <header class="quote-sheet-head">
+            <div>
+                <p class="quote-sheet-eyebrow">Impulso Digital · Propuesta Comercial Formal</p>
+                <h1>Presupuesto {{ presupuesto.folio }}</h1>
+                <p class="quote-sheet-subtitle">{{ presupuesto.get_modelo_negocio_display }}</p>
+            </div>
+            <div class="quote-sheet-total-box">
+                <span>Total estimado (USD)</span>
+                <strong>${{ presupuesto.total_estimado|floatformat:"2u" }}</strong>
+                <small>Anticipo sugerido: ${{ presupuesto.anticipo_sugerido|floatformat:"2u" }} USD · Emitido {{ presupuesto.creado|date:"d/m/Y H:i" }}</small>
+                <div style="margin-top:0.55rem;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0.45rem;align-items:center;">
+                    <span class="pay-status-pill is-{{ resumen_pagos.estado_clave }}">{{ resumen_pagos.estado_etiqueta }}</span>
+                    {% if resumen_pagos.total_aprobado > 0 %}
+                        <small>Abonado: ${{ resumen_pagos.total_aprobado|floatformat:"2u" }} · Saldo: ${{ resumen_pagos.saldo_pendiente|floatformat:"2u" }}</small>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <section class="quote-meta-grid">
+            <div class="quote-meta-card">
+                <h2>Cliente y contacto</h2>
+                <dl>
+                    {% if presupuesto.solicitud %}
+                        <div><dt>Nombre</dt><dd>{{ presupuesto.solicitud.nombre }}</dd></div>
+                        <div><dt>Correo</dt><dd>{{ presupuesto.solicitud.correo }}</dd></div>
+                        {% if presupuesto.solicitud.telefono_whatsapp %}<div><dt>WhatsApp</dt><dd>{{ presupuesto.solicitud.telefono_whatsapp }}</dd></div>{% endif %}
+                        <div><dt>Canal preferido</dt><dd>{{ presupuesto.solicitud.get_canal_preferido_display }}</dd></div>
+                    {% endif %}
+                </dl>
+            </div>
+            <div class="quote-meta-card">
+                <h2>Modelo de negocio y alcance</h2>
+                <dl>
+                    {% if presupuesto.empresa_negocio %}<div><dt>Empresa / Marca</dt><dd>{{ presupuesto.empresa_negocio }}{% if presupuesto.sector_industria %} · {{ presupuesto.sector_industria }}{% endif %}</dd></div>{% endif %}
+                    {% if presupuesto.objetivo_principal %}<div><dt>Objetivo</dt><dd>{{ presupuesto.objetivo_principal }}</dd></div>{% endif %}
+                    <div><dt>Materiales actuales</dt><dd>{{ presupuesto.get_estado_material_display }}</dd></div>
+                    <div><dt>Complejidad</dt><dd>{{ presupuesto.get_complejidad_display }}</dd></div>
+                    <div><dt>Plazo deseado</dt><dd>{{ presupuesto.get_urgencia_display }}</dd></div>
+                </dl>
+            </div>
+        </section>
+
+        {% if presupuesto.items.all %}
+        <section class="quote-table-wrap">
+            <h2>Detalle de productos y servicios seleccionados</h2>
+            <table class="quote-table">
+                <thead>
+                    <tr>
+                        <th>Concepto</th>
+                        <th>Tipo</th>
+                        <th>Cant.</th>
+                        <th>Precio unit. (USD)</th>
+                        <th>Mano de obra unit.</th>
+                        <th>Subtotal (USD)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in presupuesto.items.all %}
+                    <tr>
+                        <td><strong>{{ item.nombre }}</strong></td>
+                        <td><span class="budget-item-tag is-{{ item.tipo }}">{{ item.get_tipo_display }}</span></td>
+                        <td>{{ item.cantidad }}</td>
+                        <td>${{ item.precio_unitario|floatformat:"2u" }}</td>
+                        <td>${{ item.mano_obra_unitaria|floatformat:"2u" }}</td>
+                        <td><strong>${{ item.subtotal|floatformat:"2u" }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {% endif %}
+
+        {% if presupuesto.etiquetas_contenido %}
+        <section class="quote-content-block">
+            <h2>Contenido y entregables solicitados</h2>
+            <ul class="quote-content-pills">
+                {% for etiqueta in presupuesto.etiquetas_contenido %}
+                    <li>{{ etiqueta }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
+        {% if presupuesto.notas_alcance or presupuesto.referencias_visuales %}
+        <section class="quote-notes-grid">
+            {% if presupuesto.notas_alcance %}
+            <div>
+                <h2>Notas del cliente</h2>
+                <p>{{ presupuesto.notas_alcance|linebreaksbr }}</p>
+            </div>
+            {% endif %}
+            {% if presupuesto.referencias_visuales %}
+            <div>
+                <h2>Referencias visuales</h2>
+                <p>{{ presupuesto.referencias_visuales|linebreaksbr }}</p>
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <section class="quote-financial-summary">
+            <div class="quote-financial-terms">
+                <h3>Condiciones del modelo de negocio</h3>
+                <ul>
+                    <li>Montos expresados en dólares estadounidenses (<strong>USD $</strong>).</li>
+                    <li>La mano de obra cubre arquitectura, diseño, implementación técnica, pruebas y puesta en marcha.</li>
+                    <li>Validez referencial de 15 días calendario sujeto a validación final del alcance con el equipo.</li>
+                </ul>
+            </div>
+            <dl class="quote-financial-totals">
+                <div><dt>Subtotal productos</dt><dd>${{ presupuesto.subtotal_productos|floatformat:"2u" }}</dd></div>
+                <div><dt>Subtotal servicios</dt><dd>${{ presupuesto.subtotal_servicios|floatformat:"2u" }}</dd></div>
+                <div><dt>Preparación de contenido</dt><dd>${{ presupuesto.costo_contenido|floatformat:"2u" }}</dd></div>
+                <div><dt>Mano de obra base (ajustada por modelo y complejidad)</dt><dd>${{ presupuesto.mano_obra_base|floatformat:"2u" }}</dd></div>
+                {% if presupuesto.recargo_urgencia > 0 %}
+                    <div><dt>Ajuste por plazo prioritario / express</dt><dd>${{ presupuesto.recargo_urgencia|floatformat:"2u" }}</dd></div>
+                {% endif %}
+                <div class="is-highlight"><dt>Total mano de obra</dt><dd>${{ presupuesto.total_mano_obra|floatformat:"2u" }} USD</dd></div>
+                <div class="is-grand"><dt>Total estimado del proyecto</dt><dd>${{ presupuesto.total_estimado|floatformat:"2u" }} USD</dd></div>
+                <div class="is-deposit"><dt>Anticipo inicial sugerido</dt><dd>${{ presupuesto.anticipo_sugerido|floatformat:"2u" }} USD</dd></div>
+            </dl>
+        </section>
+    </article>
+</section>
+{% endblock %}

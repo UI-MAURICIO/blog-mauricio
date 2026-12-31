@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#657464"/>
+      <stop offset="1" stop-color="#172b27"/>
+    </linearGradient>
+    <linearGradient id="screen" x2="0" y2="1">
+      <stop stop-color="#f4efe4"/>
+      <stop offset="1" stop-color="#d8dfd1"/>
+    </linearGradient>
+    <linearGradient id="accent" x2="1" y2="1">
+      <stop stop-color="#e0b087"/>
+      <stop offset="1" stop-color="#b97050"/>
+    </linearGradient>
+    <filter id="shadow" x="-.3" y="-.3" width="1.6" height="1.7">
+      <feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#101c18" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <circle cx="1020" cy="140" r="220" fill="#c1c6a9" opacity=".14"/>
+  <path d="M0 620 1200 395v405H0z" fill="#111f1b" opacity=".35"/>
+  <g filter="url(#shadow)" transform="translate(170 120) rotate(-4 430 280)">
+    <rect width="850" height="520" rx="28" fill="#162621"/>
+    <rect x="18" y="18" width="814" height="484" rx="18" fill="url(#screen)"/>
+    <path d="M18 96h814" stroke="#c7cec0" stroke-width="2"/>
+    <circle cx="50" cy="57" r="7" fill="#bd7655"/>
+    <circle cx="75" cy="57" r="7" fill="#d9b879"/>
+    <circle cx="100" cy="57" r="7" fill="#738d75"/>
+    <rect x="54" y="130" width="204" height="320" rx="14" fill="#e4e8dd"/>
+    <text x="82" y="174" fill="#58695c" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="2">RESUMEN</text>
+    <rect x="82" y="201" width="133" height="9" rx="4" fill="#aab7a7"/>
+    <rect x="82" y="229" width="106" height="9" rx="4" fill="#c3ccbd"/>
+    <rect x="82" y="257" width="145" height="9" rx="4" fill="#c3ccbd"/>
+    <rect x="82" y="308" width="145" height="112" rx="12" fill="#d4dfd1"/>
+    <path d="m99 389 34-36 29 17 42-49" fill="none" stroke="#b97050" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="286" y="130" width="240" height="138" rx="14" fill="#fffdf7"/>
+    <text x="310" y="166" fill="#6c796d" font-family="Arial,sans-serif" font-size="15" letter-spacing="1">VENTAS DE HOY</text>
+    <text x="310" y="221" fill="#263c33" font-family="Georgia,serif" font-size="42">$2,840</text>
+    <path d="m450 213 20-20 21 9 23-28" fill="none" stroke="#bd7655" stroke-width="5" stroke-linecap="round"/>
+    <rect x="548" y="130" width="248" height="138" rx="14" fill="#fffdf7"/>
+    <text x="574" y="166" fill="#6c796d" font-family="Arial,sans-serif" font-size="15" letter-spacing="1">INVENTARIO</text>
+    <rect x="574" y="192" width="190" height="14" rx="7" fill="#e2e6dc"/>
+    <rect x="574" y="192" width="139" height="14" rx="7" fill="#82967c"/>
+    <text x="574" y="240" fill="#526657" font-family="Arial,sans-serif" font-size="16">74% disponible</text>
+    <rect x="286" y="290" width="510" height="160" rx="14" fill="#fffdf7"/>
+    <text x="312" y="326" fill="#6c796d" font-family="Arial,sans-serif" font-size="15" letter-spacing="1">MOVIMIENTO SEMANAL</text>
+    <path d="M320 412v-34m52 34v-62m52 62v-46m52 46v-79m52 79v-53m52 53v-95m52 95v-69m52 69v-48m52 48v-83" stroke="#82967c" stroke-width="17" stroke-linecap="round"/>
+    <path d="M312 424h448" stroke="#d7ddd1" stroke-width="2"/>
+  </g>
+  <g filter="url(#shadow)" transform="translate(788 462) rotate(7)">
+    <rect width="230" height="150" rx="20" fill="#f3efe6"/>
+    <circle cx="47" cy="52" r="22" fill="url(#accent)"/>
+    <path d="M39 52h16m-8-8v16" stroke="#fff9ef" stroke-width="3" stroke-linecap="round"/>
+    <text x="30" y="103" fill="#273c32" font-family="Arial,sans-serif" font-size="15" font-weight="700">NUEVO PEDIDO</text>
+    <text x="30" y="128" fill="#6d796e" font-family="Arial,sans-serif" font-size="13">Actualizado al instante</text>
+  </g>
+</svg>

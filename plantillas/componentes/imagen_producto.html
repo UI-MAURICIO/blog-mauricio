@@ -1,0 +1,12 @@
+{% load static %}
+{% if producto.imagen %}
+    <img src="{{ producto.imagen.archivo.url }}" alt="{{ producto.nombre }}" loading="lazy">
+{% elif producto.estilo == "systems" %}
+    <img src="{% static 'images/systems-dashboard.svg' %}" alt="{{ producto.nombre }}" loading="lazy">
+{% elif producto.estilo == "label" %}
+    <img src="{% static 'images/vintage-label.svg' %}" alt="{{ producto.nombre }}" loading="lazy">
+{% elif producto.estilo == "digital" %}
+    <img src="{% static 'images/digital-catalog.svg' %}" alt="{{ producto.nombre }}" loading="lazy">
+{% else %}
+    <img src="{% static 'images/packaging-system.svg' %}" alt="{{ producto.nombre }}" loading="lazy">
+{% endif %}

@@ -1,0 +1,262 @@
+{% extends "panel/base_panel.html" %}
+{% load static %}
+
+{% block title %}{{ mensaje_contacto.asunto }} | Contacto{% endblock %}
+{% block meta_description %}Atención comercial y conversación en tiempo real con el cliente.{% endblock %}
+{% block panel_heading %}Mensajería de contacto{% endblock %}
+{% block breadcrumb_current %}Solicitud #{{ mensaje_contacto.pk }}{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/mensajeria.css' %}?v=4">
+{% endblock %}
+
+{% block extra_scripts %}
+    {{ block.super }}
+    <script src="{% static 'js/mensajeria.js' %}?v=3" defer></script>
+{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-heading">
+    <div>
+        <p class="dash-eyebrow">Atención comercial · Solicitud #{{ mensaje_contacto.pk }}</p>
+        <h1>{{ mensaje_contacto.asunto }}</h1>
+        <p>Conversación directa con <strong>{{ mensaje_contacto.nombre }}</strong> · Recibida el {{ mensaje_contacto.recibido|date:"d/m/Y H:i" }}</p>
+    </div>
+    <div class="panel-button-row">
+        <a class="panel-button panel-button-secondary" href="{% url 'panel:mensaje_contacto_estado' mensaje_contacto.pk %}">Actualizar estado</a>
+        <a class="panel-button panel-button-danger-outline" href="{% url 'panel:mensaje_contacto_eliminar' mensaje_contacto.pk %}">Eliminar</a>
+    </div>
+</div>
+
+<div class="chat-workspace chat-workspace--panel">
+    <aside class="chat-dossier" aria-label="Ficha del cliente y canales">
+        <div class="chat-dossier-head">
+            <div class="chat-folio-row">
+                <span class="chat-folio-tag">Folio #{{ mensaje_contacto.pk }}</span>
+                <span class="chat-status-pill" data-chat-status-pill data-status="{{ mensaje_contacto.estado }}">
+                    {{ mensaje_contacto.get_estado_display }}
+                </span>
+            </div>
+            <h2 class="chat-dossier-title">{{ mensaje_contacto.nombre }}</h2>
+        </div>
+
+        {% if mensaje_contacto.producto %}
+            <a class="chat-product-card" href="{% url 'panel:catalogo_producto_detalle' mensaje_contacto.producto.pk %}">
+                <span>Solución consultada</span>
+                <strong>{{ mensaje_contacto.producto.nombre }}</strong>
+            </a>
+        {% endif %}
+
+        <dl class="chat-dossier-meta">
+            <div class="chat-meta-item">
+                <dt>Correo electrónico</dt>
+                <dd><a href="mailto:{{ mensaje_contacto.correo }}">{{ mensaje_contacto.correo }}</a></dd>
+            </div>
+            <div class="chat-meta-item">
+                <dt>Canal preferido</dt>
+                <dd>{{ mensaje_contacto.get_canal_preferido_display }}</dd>
+            </div>
+            {% if mensaje_contacto.telefono_whatsapp %}
+                <div class="chat-meta-item">
+                    <dt>WhatsApp</dt>
+                    <dd>{{ mensaje_contacto.telefono_whatsapp }}</dd>
+                </div>
+            {% endif %}
+            {% if mensaje_contacto.red_social %}
+                <div class="chat-meta-item">
+                    <dt>Red social</dt>
+                    <dd>
+                        {% if red_social_url %}
+                            <a href="{{ red_social_url }}" target="_blank" rel="noopener noreferrer">{{ mensaje_contacto.red_social }}</a>
+                        {% else %}
+                            {{ mensaje_contacto.red_social }}
+                        {% endif %}
+                    </dd>
+                </div>
+            {% endif %}
+            <div class="chat-meta-item">
+                <dt>Actividad del hilo</dt>
+                <dd data-chat-count-label>{{ mensaje_contacto.respuestas.count }} respuesta{{ mensaje_contacto.respuestas.count|pluralize:"s" }}</dd>
+            </div>
+        </dl>
+
+        {% if mensaje_contacto.presupuesto %}
+            <a class="chat-product-card" href="{{ mensaje_contacto.presupuesto.get_absolute_url }}" target="_blank" rel="noopener noreferrer">
+                <span>Presupuesto {{ mensaje_contacto.presupuesto.folio }} · {{ mensaje_contacto.presupuesto.get_modelo_negocio_display }}</span>
+                <strong>${{ mensaje_contacto.presupuesto.total_estimado|floatformat:"2u" }} USD</strong>
+                <small style="color:#4f5f5a; font-size:0.75rem;">
+                    Mano de obra: ${{ mensaje_contacto.presupuesto.total_mano_obra|floatformat:"2u" }} · Abrir documento completo ↗
+                </small>
+            </a>
+        {% endif %}
+
+        <div class="chat-channel-actions">
+            <a class="chat-channel-btn chat-channel-btn--dark" href="mailto:{{ mensaje_contacto.correo }}?subject=Re%3A%20{{ mensaje_contacto.asunto|urlencode }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+                <span>Responder por correo</span>
+            </a>
+            {% if whatsapp_cliente_url %}
+                <a class="chat-channel-btn chat-channel-btn--whatsapp" href="{{ whatsapp_cliente_url }}" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                    </svg>
+                    <span>Abrir WhatsApp del cliente</span>
+                </a>
+            {% endif %}
+            {% if red_social_url %}
+                <a class="chat-channel-btn" href="{{ red_social_url }}" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 17 17 7"/>
+                        <path d="M7 7h10v10"/>
+                    </svg>
+                    <span>Abrir red social</span>
+                </a>
+            {% endif %}
+            <a class="chat-channel-btn" href="{% url 'panel:mensajes_contacto' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                <span>Volver a la bandeja</span>
+            </a>
+        </div>
+    </aside>
+
+    <section
+        class="studio-chat-shell"
+        aria-label="Hilo de atención al cliente en tiempo real"
+        data-live-chat
+        data-api-url="{% url 'panel:mensaje_contacto_api' mensaje_contacto.pk %}"
+        data-own-origin="equipo"
+        data-poll-ms="2500"
+        data-last-id="{% with ultima=mensaje_contacto.respuestas.last %}{% if ultima %}{{ ultima.pk }}{% else %}0{% endif %}{% endwith %}"
+    >
+        <header class="studio-chat-header">
+            <div class="studio-chat-peer">
+                <span class="studio-chat-avatar-main" aria-hidden="true">{{ mensaje_contacto.nombre|slice:":2"|upper }}</span>
+                <div class="studio-chat-peer-copy">
+                    <strong>{{ mensaje_contacto.nombre }}</strong>
+                    <small>{{ mensaje_contacto.correo }} · {{ mensaje_contacto.get_canal_preferido_display }}</small>
+                </div>
+            </div>
+            <span class="studio-chat-live" data-chat-live role="status" aria-live="polite">
+                <span class="studio-chat-live-dot" aria-hidden="true"></span>
+                <span data-chat-live-text>Tiempo real activo</span>
+            </span>
+        </header>
+
+        <div class="studio-chat-stream" data-chat-stream aria-live="polite">
+            <div class="studio-chat-divider"><span>Solicitud inicial · {{ mensaje_contacto.recibido|date:"d/m/Y" }}</span></div>
+
+            <div class="chat-msg-row is-peer is-opening">
+                <span class="chat-msg-avatar" aria-hidden="true">{{ mensaje_contacto.nombre|slice:":2"|upper }}</span>
+                <article class="chat-msg-bubble">
+                    <header class="chat-msg-header">
+                        <span class="chat-msg-sender">{{ mensaje_contacto.nombre }}</span>
+                        <span class="chat-msg-badge">Solicitud inicial</span>
+                    </header>
+                    <div class="chat-msg-body">{{ mensaje_contacto.mensaje|linebreaks }}</div>
+                    <footer class="chat-msg-footer">
+                        <time datetime="{{ mensaje_contacto.recibido|date:'c' }}">{{ mensaje_contacto.recibido|date:"d/m/Y H:i" }}</time>
+                    </footer>
+                </article>
+            </div>
+
+            {% for resp in mensaje_contacto.respuestas.all %}
+                <div class="chat-msg-row {% if resp.origen == 'equipo' %}is-own{% else %}is-peer{% endif %}" data-msg-id="{{ resp.pk }}">
+                    <span class="chat-msg-avatar" aria-hidden="true">
+                        {% if resp.origen == 'equipo' %}
+                            {{ resp.autor.get_short_name|default:resp.autor.username|default:"ID"|slice:":2"|upper }}
+                        {% else %}
+                            {{ mensaje_contacto.nombre|slice:":2"|upper }}
+                        {% endif %}
+                    </span>
+                    <article class="chat-msg-bubble">
+                        <header class="chat-msg-header">
+                            <span class="chat-msg-sender">
+                                {% if resp.origen == 'equipo' %}
+                                    {% if resp.autor %}{{ resp.autor.get_full_name|default:resp.autor.username }}{% else %}Equipo{% endif %}
+                                {% else %}
+                                    {{ mensaje_contacto.nombre }}
+                                {% endif %}
+                            </span>
+                            <span class="chat-msg-badge">{{ resp.get_canal_entrega_display }}</span>
+                        </header>
+                        <div class="chat-msg-body">{{ resp.cuerpo|linebreaks }}</div>
+                        <footer class="chat-msg-footer">
+                            {% if resp.enviado_por_correo %}
+                                <span class="chat-mail-tag">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                    Correo enviado
+                                </span>
+                            {% endif %}
+                            <time datetime="{{ resp.creado|date:'c' }}">{{ resp.creado|date:"d/m/Y H:i" }}</time>
+                            {% if resp.origen == 'equipo' %}
+                                <span class="chat-receipt{% if resp.leido_en %} is-read{% endif %}" data-receipt-for="{{ resp.pk }}">
+                                    {% if resp.leido_en %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>
+                                        Leído
+                                    {% else %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                        Entregado
+                                    {% endif %}
+                                </span>
+                            {% endif %}
+                        </footer>
+                    </article>
+                </div>
+            {% empty %}
+                <p class="chat-empty-hint" data-chat-empty>
+                    Todavía no hay respuestas registradas en este hilo. Responde abajo para iniciar la atención.
+                </p>
+            {% endfor %}
+        </div>
+
+        {% if perms.contacto.change_mensajecontacto %}
+            <footer class="studio-chat-composer">
+                <form class="chat-composer-form" method="post" action="{% url 'panel:mensaje_contacto_responder' mensaje_contacto.pk %}" data-chat-composer-form>
+                    {% csrf_token %}
+                    <div class="chat-composer-options">
+                        <label class="chat-composer-channel" for="{{ respuesta_form.canal_entrega.id_for_label }}">
+                            <span>Canal:</span>
+                            {{ respuesta_form.canal_entrega }}
+                        </label>
+                        <label class="chat-composer-check" for="{{ respuesta_form.enviar_correo.id_for_label }}">
+                            {{ respuesta_form.enviar_correo }}
+                            <span>Enviar copia por correo al cliente</span>
+                        </label>
+                    </div>
+                    <div class="chat-composer-box">
+                        <label class="sr-only" for="{{ respuesta_form.cuerpo.id_for_label }}">Escribe tu respuesta</label>
+                        <textarea
+                            id="{{ respuesta_form.cuerpo.id_for_label }}"
+                            name="cuerpo"
+                            class="chat-composer-input"
+                            rows="2"
+                            maxlength="5000"
+                            placeholder="Escribe tu respuesta comercial para {{ mensaje_contacto.nombre }}..."
+                            required
+                            data-chat-input
+                        ></textarea>
+                        <button class="chat-send-btn" type="submit" data-chat-send>
+                            <span>Enviar</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 2 11 13"/>
+                                <path d="m22 2-7 20-4-9-9-4Z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="chat-composer-error" data-chat-error hidden role="alert"></p>
+                    <div class="chat-composer-foot">
+                        <span>Enter para enviar · Shift + Enter para salto de línea</span>
+                        <span>Sincronización en vivo cada 2.5 s</span>
+                    </div>
+                </form>
+            </footer>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Cambiar contraseña | Usuarios{% endblock %}
+{% block meta_description %}Actualiza la contraseña de {{ usuario.username }}.{% endblock %}
+{% block panel_heading %}Cambiar contraseña{% endblock %}
+{% block breadcrumb_current %}Cambiar contraseña{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading"><div><p class="dash-eyebrow">Seguridad de la cuenta</p><h1>Cambiar contraseña</h1><p>Actualiza la contraseña de <strong>{{ usuario.username }}</strong>. Django comprobará las reglas de seguridad configuradas.</p></div></section>
+<form class="panel-card panel-editor-form" method="post" data-loading-form>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="panel-form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="panel-form-grid">{% for field in form %}<div class="panel-form-field">{{ field.label_tag }}{{ field }}{% if field.help_text %}<div class="panel-form-help">{{ field.help_text }}</div>{% endif %}{% if field.errors %}<div class="panel-form-errors" role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}</div>
+    <div class="panel-form-actions"><button class="panel-button panel-button-primary" type="submit" data-loading-submit data-loading-label="Actualizando…">Actualizar contraseña</button><a class="panel-button panel-button-secondary" href="{% url 'panel:usuario_detalle' usuario.pk %}">Cancelar</a></div>
+</form>
+{% endblock %}

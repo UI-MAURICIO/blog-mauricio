@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Presupuesto y contacto | Impulso Digital{% endblock %}
+{% block meta_description %}Arma tu selección de productos y servicios en dólares ($), detalla el contenido que necesitas y genera un presupuesto completo con mano de obra.{% endblock %}
+{% block og_title %}Presupuesto y contacto | Impulso Digital{% endblock %}
+{% block og_description %}Arma tu selección de productos y servicios en dólares ($), detalla el contenido que necesitas y genera un presupuesto completo con mano de obra.{% endblock %}
+{% block twitter_title %}Presupuesto y contacto | Impulso Digital{% endblock %}
+{% block twitter_description %}Arma tu selección de productos y servicios en dólares ($), detalla el contenido que necesitas y genera un presupuesto completo con mano de obra.{% endblock %}
+
+{% block extra_structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "name": "Presupuesto y contacto | Impulso Digital",
+    "url": "{{ seo_canonical_url }}",
+    "inLanguage": "es"
+}
+</script>
+{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/presupuesto.css' %}?v=3">
+{% endblock %}
+
+{% block extra_scripts %}
+    {{ block.super }}
+    {{ catalogo_cotizable_json|json_script:"catalogo-cotizable-data" }}
+    <script src="{% static 'js/presupuesto.js' %}?v=1" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="budget-hero">
+    <div class="container budget-hero-inner">
+        <div>
+            <p class="eyebrow eyebrow-light">Modelo de negocio · Cotizador USD ($) · Mano de obra</p>
+            <h1>Prepara tu presupuesto completo y cuéntanos qué necesitas.</h1>
+            <p class="budget-hero-lede">
+                Combina productos del catálogo y servicios profesionales, selecciona el contenido real que deseas producir
+                y obtén un estimado transparente en dólares ($) incluyendo mano de obra, complejidad y plazo.
+            </p>
+            {% include "componentes/redes_sociales.html" with extra_class="budget-socials" %}
+        </div>
+        <div class="budget-hero-badges">
+            <span><strong>01</strong> Productos + Servicios en USD ($)</span>
+            <span><strong>02</strong> Levantamiento completo de contenido</span>
+            <span><strong>03</strong> Mano de obra y anticipo claros</span>
+        </div>
+    </div>
+</section>
+
+<section class="section container budget-section" id="presupuesto" data-budget-builder>
+    <form class="budget-grid" method="post" data-budget-form>
+        {% csrf_token %}
+        {{ form.sitio_web }}
+        {{ form.seleccion_json }}
+        <input type="hidden" name="modo_presupuesto" value="1">
+
+        <div class="budget-main">
+            {% if form.errors %}
+                <div class="form-errors budget-alert" role="alert">
+                    {% if form.non_field_errors %}
+                        {{ form.non_field_errors }}
+                    {% else %}
+                        Revisa los campos marcados antes de generar tu presupuesto.
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- PASO 1: Productos y servicios -->
+            <section class="budget-card" aria-labelledby="step-items-title">
+                <header class="budget-card-head">
+                    <span class="budget-step-num">Paso 01</span>
+                    <div>
+                        <h2 id="step-items-title">Productos y servicios en tu carrito (USD)</h2>
+                        <p>Lo que añadiste al carrito se carga automáticamente aquí. También puedes sumar o ajustar cantidades ahora mismo.</p>
+                    </div>
+                </header>
+
+                <div class="budget-picker-block">
+                    <div class="budget-picker-head">
+                        <h3>Productos y soluciones del catálogo</h3>
+                        <a href="{% url 'catalogo:lista' %}">Ver catálogo completo ↗</a>
+                    </div>
+                    <div class="budget-catalog-grid">
+                        {% for producto in productos_cotizables %}
+                            <div class="budget-item-option" data-option-card data-option-id="producto:{{ producto.slug }}">
+                                <div class="budget-item-copy">
+                                    <span class="budget-item-tag is-producto">{{ producto.categoria.nombre|default:"Producto" }}</span>
+                                    <strong>{{ producto.nombre }}</strong>
+                                    <small>${{ producto.precio_usd|floatformat:"2u" }} USD · Mano de obra est. ${{ producto.mano_obra_usd|floatformat:"2u" }}</small>
+                                </div>
+                                <div class="budget-item-qty">
+                                    <button type="button" class="budget-qty-btn" data-opt-dec="producto:{{ producto.slug }}" aria-label="Reducir {{ producto.nombre }}">−</button>
+                                    <span class="budget-qty-val" data-opt-qty="producto:{{ producto.slug }}">0</span>
+                                    <button type="button" class="budget-qty-btn is-plus" data-opt-inc="producto:{{ producto.slug }}" aria-label="Sumar {{ producto.nombre }}">+</button>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% if servicios_cotizables %}
+                <div class="budget-picker-block">
+                    <div class="budget-picker-head">
+                        <h3>Servicios profesionales complementarios</h3>
+                        <a href="{% url 'servicios:lista' %}">Explorar servicios ↗</a>
+                    </div>
+                    <div class="budget-catalog-grid">
+                        {% for servicio in servicios_cotizables %}
+                            <div class="budget-item-option" data-option-card data-option-id="servicio:{{ servicio.slug }}">
+                                <div class="budget-item-copy">
+                                    <span class="budget-item-tag is-servicio">Servicio · {{ servicio.get_modalidad_display }}</span>
+                                    <strong>{{ servicio.titulo }}</strong>
+                                    <small>${{ servicio.precio_usd|floatformat:"2u" }} USD · Mano de obra est. ${{ servicio.mano_obra_usd|floatformat:"2u" }}</small>
+                                </div>
+                                <div class="budget-item-qty">
+                                    <button type="button" class="budget-qty-btn" data-opt-dec="servicio:{{ servicio.slug }}" aria-label="Reducir {{ servicio.titulo }}">−</button>
+                                    <span class="budget-qty-val" data-opt-qty="servicio:{{ servicio.slug }}">0</span>
+                                    <button type="button" class="budget-qty-btn is-plus" data-opt-inc="servicio:{{ servicio.slug }}" aria-label="Sumar {{ servicio.titulo }}">+</button>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- PASO 2: Modelo de negocio y levantamiento de contenido -->
+            <section class="budget-card" aria-labelledby="step-scope-title">
+                <header class="budget-card-head">
+                    <span class="budget-step-num">Paso 02</span>
+                    <div>
+                        <h2 id="step-scope-title">Modelo de negocio y levantamiento de contenido</h2>
+                        <p>Indícanos exactamente qué contenido y características deseas para calcular la mano de obra real.</p>
+                    </div>
+                </header>
+
+                <div class="budget-fields-grid">
+                    <label for="{{ form.modelo_negocio.id_for_label }}" class="budget-field-full">
+                        {{ form.modelo_negocio.label }}
+                        {{ form.modelo_negocio }}
+                        {% for error in form.modelo_negocio.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                    <label for="{{ form.empresa_negocio.id_for_label }}">
+                        {{ form.empresa_negocio.label }}
+                        {{ form.empresa_negocio }}
+                        {% for error in form.empresa_negocio.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                    <label for="{{ form.sector_industria.id_for_label }}">
+                        {{ form.sector_industria.label }}
+                        {{ form.sector_industria }}
+                        {% for error in form.sector_industria.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                    <label for="{{ form.objetivo_principal.id_for_label }}" class="budget-field-full">
+                        {{ form.objetivo_principal.label }}
+                        {{ form.objetivo_principal }}
+                        {% for error in form.objetivo_principal.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                </div>
+
+                <fieldset class="budget-checklist-group">
+                    <legend>{{ form.contenido_requerido.label }}</legend>
+                    <p class="budget-field-hint">Marca cada bloque de contenido o módulo que necesitas incluir. El estimador ajusta la preparación de contenido en vivo.</p>
+                    <div class="budget-checkbox-grid">
+                        {% for checkbox in form.contenido_requerido %}
+                            <label class="budget-check-pill">
+                                {{ checkbox.tag }}
+                                <span>{{ checkbox.choice_label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {% for error in form.contenido_requerido.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                </fieldset>
+
+                <div class="budget-fields-grid budget-fields-3">
+                    <label for="{{ form.estado_material.id_for_label }}">
+                        {{ form.estado_material.label }}
+                        {{ form.estado_material }}
+                        {% for error in form.estado_material.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                    <label for="{{ form.complejidad.id_for_label }}">
+                        {{ form.complejidad.label }}
+                        {{ form.complejidad }}
+                        {% for error in form.complejidad.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                    <label for="{{ form.urgencia.id_for_label }}">
+                        {{ form.urgencia.label }}
+                        {{ form.urgencia }}
+                        {% for error in form.urgencia.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                </div>
+
+                <div class="budget-fields-grid">
+                    <label for="{{ form.referencias_visuales.id_for_label }}" class="budget-field-full">
+                        {{ form.referencias_visuales.label }}
+                        {{ form.referencias_visuales }}
+                        {% for error in form.referencias_visuales.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                </div>
+            </section>
+
+            <!-- PASO 3: Datos de contacto y mensaje -->
+            <section class="budget-card" aria-labelledby="step-contact-title">
+                <header class="budget-card-head">
+                    <span class="budget-step-num">Paso 03</span>
+                    <div>
+                        <h2 id="step-contact-title">Tus datos y canal de seguimiento</h2>
+                        <p>Recibirás tu presupuesto desglosado al instante y abriremos seguimiento por el canal que prefieras.</p>
+                    </div>
+                </header>
+
+                <div class="budget-fields-grid">
+                    <label for="{{ form.nombre.id_for_label }}">
+                        {{ form.nombre.label }}
+                        {{ form.nombre }}
+                        {% for error in form.nombre.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                    <label for="{{ form.correo.id_for_label }}">
+                        {{ form.correo.label }}
+                        {{ form.correo }}
+                        {% for error in form.correo.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                    <label for="{{ form.telefono_whatsapp.id_for_label }}">
+                        {{ form.telefono_whatsapp.label }}
+                        {{ form.telefono_whatsapp }}
+                        {% for error in form.telefono_whatsapp.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                    <label for="{{ form.red_social.id_for_label }}">
+                        {{ form.red_social.label }}
+                        {{ form.red_social }}
+                        {% for error in form.red_social.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                    <label for="{{ form.canal_preferido.id_for_label }}">
+                        {{ form.canal_preferido.label }}
+                        {{ form.canal_preferido }}
+                        {% for error in form.canal_preferido.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                    <label for="{{ form.producto.id_for_label }}">
+                        {{ form.producto.label }}
+                        {{ form.producto }}
+                        {% for error in form.producto.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                    <label for="{{ form.asunto.id_for_label }}" class="budget-field-full">
+                        {{ form.asunto.label }}
+                        {{ form.asunto }}
+                        {% for error in form.asunto.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                    <label for="{{ form.mensaje.id_for_label }}" class="budget-field-full">
+                        {{ form.mensaje.label }}
+                        {{ form.mensaje }}
+                        {% for error in form.mensaje.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </label>
+                </div>
+            </section>
+        </div>
+
+        <!-- RESUMEN EN VIVO STICKY -->
+        <aside class="budget-summary-col" aria-label="Resumen de presupuesto en vivo">
+            <div class="budget-summary-card">
+                <header class="budget-summary-head">
+                    <span class="budget-summary-eyebrow">Estimación en tiempo real · USD</span>
+                    <h2>Resumen de tu presupuesto</h2>
+                </header>
+
+                <div class="budget-summary-items" data-budget-summary-items>
+                    <p class="budget-summary-empty">Selecciona productos o servicios en el Paso 01 (o marca bloques de contenido) para calcular tu presupuesto al instante.</p>
+                </div>
+
+                <dl class="budget-summary-totals" aria-live="polite">
+                    <div><dt>Subtotal productos</dt><dd data-b-products>$0.00</dd></div>
+                    <div><dt>Subtotal servicios</dt><dd data-b-services>$0.00</dd></div>
+                    <div><dt>Preparación de contenido</dt><dd data-b-content>$0.00</dd></div>
+                    <div><dt>Mano de obra (c/ complejidad)</dt><dd data-b-labor-base>$0.00</dd></div>
+                    <div data-b-urgency-row hidden><dt>Ajuste por plazo prioritario</dt><dd data-b-urgency>$0.00</dd></div>
+                    <div class="budget-summary-sub"><dt>Total mano de obra</dt><dd data-b-labor-total>$0.00</dd></div>
+                    <div class="budget-summary-grand">
+                        <dt>Total estimado (USD)</dt>
+                        <dd data-b-grand>$0.00 USD</dd>
+                    </div>
+                    <div class="budget-summary-deposit">
+                        <dt data-b-deposit-label>Anticipo sugerido (50%)</dt>
+                        <dd data-b-deposit>$0.00 USD</dd>
+                    </div>
+                </dl>
+
+                <button class="budget-submit-btn" type="submit" data-testid="submit-budget">
+                    <span>Generar presupuesto completo</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </button>
+                <p class="budget-summary-note">
+                    El servidor recalcula y certifica cada precio en USD ($) desde el catálogo oficial. Sin pagos automáticos: recibirás el documento desglosado listo para imprimir o compartir por WhatsApp.
+                </p>
+            </div>
+        </aside>
+    </form>
+</section>
+{% include "componentes/faq_acordeon.html" with faq_id="contacto" %}
+{% endblock %}

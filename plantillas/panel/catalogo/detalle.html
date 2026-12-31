@@ -1,0 +1,31 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}{{ registro }} | {{ nombre_modulo }}{% endblock %}
+{% block meta_description %}Consulta y administra {{ nombre_modulo|lower }}.{% endblock %}
+{% block panel_heading %}Detalle de {{ nombre_modulo|lower }}{% endblock %}
+{% block breadcrumb_current %}{{ registro }}{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-heading">
+    <div><p class="dash-eyebrow">{{ nombre_modulo }}</p><h1>{{ registro }}</h1></div>
+    <div class="panel-button-row"><a class="panel-button panel-button-secondary" href="{% url editar_url registro.pk %}">Editar</a><a class="panel-button panel-button-danger-outline" href="{% url eliminar_url registro.pk %}">Eliminar</a></div>
+</div>
+<article class="panel-card panel-publication-detail">
+    {% if campo_estado %}<div class="panel-detail-status"><span class="panel-status{% if not registro_activo %} panel-status-archivado{% endif %}">{{ estado_registro }}</span></div>{% endif %}
+    <dl class="panel-record-details">
+        {% for detalle in detalles %}
+            <div><dt>{{ detalle.etiqueta }}</dt><dd>{% if detalle.url %}<a href="{{ detalle.url }}">{{ detalle.valor }}</a>{% else %}{{ detalle.valor|linebreaksbr }}{% endif %}</dd></div>
+        {% endfor %}
+    </dl>
+    {% if campo_estado %}
+        <div class="panel-detail-actions">
+            {% if registro_activo %}
+                <form method="post" action="{% url estado_url registro.pk %}">{% csrf_token %}<input type="hidden" name="activo" value="false"><button class="panel-button panel-button-secondary" type="submit">Archivar</button></form>
+            {% else %}
+                <form method="post" action="{% url estado_url registro.pk %}">{% csrf_token %}<input type="hidden" name="activo" value="true"><button class="panel-button panel-button-primary" type="submit">{{ etiqueta_estado_activo }}</button></form>
+            {% endif %}
+        </div>
+    {% endif %}
+    <a class="panel-text-link" href="{% url seccion_url %}">Volver al listado</a>
+</article>
+{% endblock %}

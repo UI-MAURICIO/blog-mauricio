@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Galería audiovisual — Impulso Digital{% endblock %}
+{% block meta_description %}Imágenes, videos y muestras audiovisuales del proceso de diseño, packaging y sistemas digitales en Impulso Digital.{% endblock %}
+{% block og_title %}Galería audiovisual — Impulso Digital{% endblock %}
+{% block og_description %}Imágenes, videos y muestras audiovisuales del proceso de diseño, packaging y sistemas digitales en Impulso Digital.{% endblock %}
+{% block twitter_title %}Galería audiovisual — Impulso Digital{% endblock %}
+{% block twitter_description %}Imágenes, videos y muestras audiovisuales del proceso de diseño, packaging y sistemas digitales en Impulso Digital.{% endblock %}
+
+{% block extra_structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Inicio", "item": "{{ seo_site_url }}/"},
+        {"@type": "ListItem", "position": 2, "name": "Galería", "item": "{{ seo_site_url }}/catalogo/galeria/"}
+    ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="page-intro catalog-intro">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Migas de pan">
+            <a href="{% url 'inicio:principal' %}">Inicio</a><span>/</span><span aria-current="page">Galería</span>
+        </nav>
+        <div class="grid-12 catalog-intro-grid">
+            <div class="catalog-intro-copy">
+                <p class="eyebrow">Portafolio audiovisual</p>
+                <h1>El proceso, también<br><em>se puede ver.</em></h1>
+            </div>
+            <p>Recorre imágenes, piezas en movimiento y muestras de audio creadas para mostrar cómo pensamos y construimos.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section container">
+    <div class="filter-pills gallery-filters" role="group" aria-label="Filtrar galería">
+        <a class="filter-pill {% if not tipo %}is-selected{% endif %}" href="{% url 'catalogo:galeria' %}">Todo</a>
+        <a class="filter-pill {% if tipo == 'imagenes' %}is-selected{% endif %}" href="?tipo=imagenes">Imágenes</a>
+        <a class="filter-pill {% if tipo == 'videos' %}is-selected{% endif %}" href="?tipo=videos">Videos</a>
+        <a class="filter-pill {% if tipo == 'audios' %}is-selected{% endif %}" href="?tipo=audios">Audio</a>
+    </div>
+
+    {% if recursos %}
+    <div class="media-gallery">
+        {% for recurso in recursos %}
+            {% if recurso.archivo %}
+            {% with nombre=recurso.archivo.name|lower %}
+            <article class="media-card" data-reveal>
+                {% if ".mp4" in nombre or ".webm" in nombre %}
+                    <video controls preload="metadata" playsinline>
+                        <source src="{{ recurso.archivo.url }}">
+                        Tu navegador no puede reproducir este video.
+                    </video>
+                {% elif ".mp3" in nombre or ".wav" in nombre %}
+                    <div class="audio-card">
+                        <span class="audio-mark" aria-hidden="true">▶</span>
+                        <audio controls preload="metadata">
+                            <source src="{{ recurso.archivo.url }}">
+                            Tu navegador no puede reproducir este audio.
+                        </audio>
+                    </div>
+                {% elif ".pdf" in nombre %}
+                    <div class="audio-card">
+                        <span class="audio-mark" aria-hidden="true">PDF</span>
+                        <a class="text-link" href="{{ recurso.archivo.url }}" target="_blank" rel="noopener noreferrer">Abrir documento <span aria-hidden="true">↗</span></a>
+                    </div>
+                {% else %}
+                    <button class="gallery-lightbox" type="button" data-lightbox aria-label="Ampliar {{ recurso.texto_alternativo|default:recurso.nombre }}">
+                        <img src="{{ recurso.archivo.url }}" alt="{{ recurso.texto_alternativo|default:recurso.nombre }}" loading="lazy">
+                    </button>
+                {% endif %}
+                <div class="media-card-caption">
+                    <h2>{{ recurso.nombre }}</h2>
+                    {% if recurso.destacado %}<span>Destacado</span>{% endif %}
+                </div>
+            </article>
+            {% endwith %}
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% include "componentes/paginacion.html" %}
+    {% else %}
+    <div class="empty-state">
+        <h2>Aún no hay piezas publicadas en esta sección.</h2>
+        <p>Las imágenes y videos pueden administrarse desde Recursos multimedia en el panel.</p>
+        <a class="text-link" href="{% url 'catalogo:lista' %}">Volver al catálogo <span>↗</span></a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

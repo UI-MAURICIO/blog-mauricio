@@ -1,0 +1,36 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Mensajes de contacto | Panel{% endblock %}
+{% block meta_description %}Consulta y da seguimiento a los mensajes recibidos.{% endblock %}
+{% block panel_heading %}Contacto{% endblock %}
+{% block breadcrumb_current %}Mensajes de contacto{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading"><div><p class="dash-eyebrow">Atención y seguimiento</p><h1>Mensajes de contacto</h1><p>Los mensajes se generan desde el formulario público; aquí puedes consultarlos y actualizar su estado.</p></div></section>
+<section class="panel-card" aria-labelledby="contact-list-title">
+    <div class="panel-list-summary"><h2 id="contact-list-title">Bandeja de entrada</h2><span>{{ page_obj.paginator.count }} mensaje{{ page_obj.paginator.count|pluralize:"s" }}</span></div>
+    <form class="panel-filters panel-filters-compact" method="get" role="search">
+        <label><span>Buscar</span><input class="panel-form-control" type="search" name="q" value="{{ filtros.q }}" placeholder="Nombre, correo, asunto o mensaje"></label>
+        <label><span>Estado</span><select class="panel-form-control" name="estado"><option value="">Todos</option>{% for value, label in estados %}<option value="{{ value }}"{% if filtros.estado == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label><span>Canal</span><select class="panel-form-control" name="canal"><option value="">Todos</option>{% for value, label in canales %}<option value="{{ value }}"{% if filtros.canal == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label><span>Ordenar</span><select class="panel-form-control" name="orden"><option value="recientes"{% if filtros.orden != "antiguos" %} selected{% endif %}>Más recientes</option><option value="antiguos"{% if filtros.orden == "antiguos" %} selected{% endif %}>Más antiguos</option></select></label>
+        <div class="panel-filter-actions"><button class="panel-button panel-button-secondary" type="submit">Aplicar</button>{% if filtros.q or filtros.estado or filtros.orden %}<a href="{% url 'panel:mensajes_contacto' %}">Limpiar</a>{% endif %}</div>
+    </form>
+    {% if mensajes_contacto %}
+        <div class="panel-table-scroll"><table class="panel-table">
+            <thead><tr><th scope="col">Asunto</th><th scope="col">Remitente</th><th scope="col">Canal</th><th scope="col">Estado</th><th scope="col">Recibido</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+            <tbody>{% for mensaje in mensajes_contacto %}<tr>
+                <th scope="row"><a class="panel-table-title" href="{% url 'panel:mensaje_contacto_detalle' mensaje.pk %}">{{ mensaje.asunto }}</a><span class="panel-table-subtitle">{{ mensaje.mensaje|truncatechars:110 }}</span></th>
+                <td>{{ mensaje.nombre }}<span class="panel-table-subtitle">{{ mensaje.correo }}{% if mensaje.telefono_whatsapp %} · {{ mensaje.telefono_whatsapp }}{% endif %}</span></td>
+                <td>{{ mensaje.get_canal_preferido_display }}<span class="panel-table-subtitle">{{ mensaje.total_respuestas }} resp.</span></td>
+                <td><span class="panel-status{% if mensaje.estado == 'nuevo' %} panel-status-borrador{% endif %}">{{ mensaje.get_estado_display }}</span></td>
+                <td><time datetime="{{ mensaje.recibido|date:'c' }}">{{ mensaje.recibido|date:"d/m/Y H:i" }}</time></td>
+                <td><a class="panel-table-action" href="{% url 'panel:mensaje_contacto_detalle' mensaje.pk %}">Consultar <span aria-hidden="true">↗</span></a></td>
+            </tr>{% endfor %}</tbody>
+        </table></div>
+        {% if is_paginated %}<nav class="panel-pagination" aria-label="Paginación de mensajes"><span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a href="?q={{ filtros.q|urlencode }}&amp;estado={{ filtros.estado|urlencode }}&amp;orden={{ filtros.orden|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}{% if page_obj.has_next %}<a href="?q={{ filtros.q|urlencode }}&amp;estado={{ filtros.estado|urlencode }}&amp;orden={{ filtros.orden|urlencode }}&amp;page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}</div></nav>{% endif %}
+    {% else %}
+        <div class="panel-empty" role="status"><span aria-hidden="true">—</span>{% if filtros.q or filtros.estado %}<h2>No hay mensajes con esos filtros</h2><p>Cambia la búsqueda o limpia los filtros para volver a la bandeja completa.</p><a class="panel-button panel-button-secondary" href="{% url 'panel:mensajes_contacto' %}">Limpiar filtros</a>{% else %}<h2>La bandeja está vacía</h2><p>Los mensajes enviados desde el formulario de contacto aparecerán aquí.</p><a class="panel-button panel-button-secondary" href="{% url 'contacto:formulario' %}">Ver formulario público</a>{% endif %}</div>
+    {% endif %}
+</section>
+{% endblock %}

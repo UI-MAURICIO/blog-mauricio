@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Recibo {{ pago.codigo }} | Impulso Digital{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/pagos.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<section class="container pay-shell" style="max-width:880px;">
+    <div class="pay-submit-row no-print" style="margin-top:0;margin-bottom:1.1rem;">
+        <a class="pay-btn-ghost" href="{{ presupuesto.get_absolute_url }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Ver presupuesto {{ presupuesto.folio }}</span>
+        </a>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+            {% if es_dueno %}
+                <a class="pay-btn-ghost" href="{% url 'usuarios:mensaje_detalle' presupuesto.solicitud.pk %}">Abrir chat en vivo</a>
+            {% elif es_equipo %}
+                <a class="pay-btn-ghost" href="{% url 'panel:pago_detalle' pago.pk %}">Gestionar en panel</a>
+            {% endif %}
+            <button class="pay-btn-primary" type="button" onclick="window.print()">
+                <span>Imprimir / Guardar PDF</span>
+            </button>
+        </div>
+    </div>
+
+    <article class="pay-receipt-sheet">
+        {% if pago.es_sandbox %}
+            <div class="pay-sandbox-banner">
+                <strong>Recibo de entorno Sandbox (Pruebas):</strong> Generado en modo simulación para validación del flujo de pago.
+            </div>
+        {% endif %}
+
+        <header class="pay-receipt-head">
+            <div>
+                <p class="pay-eyebrow" style="color:#a95c3c;">Impulso Digital · Comprobante de Pago</p>
+                <h1 style="margin:0 0 0.35rem;font-size:1.9rem;color:#0e3a2f;">Recibo {{ pago.codigo }}</h1>
+                <span class="pay-status-pill is-{{ pago.estado }}">{{ pago.get_estado_display }}</span>
+            </div>
+            <div style="text-align:right;">
+                <span style="display:block;font-size:0.78rem;text-transform:uppercase;color:#557068;">Monto registrado</span>
+                <strong style="font-size:2rem;color:#0e3a2f;">${{ pago.monto_usd|floatformat:"2u" }} USD</strong>
+                {% if pago.monto_referencia_local %}
+                    <small style="display:block;color:#557068;">Ref. local: Bs. {{ pago.monto_referencia_local|floatformat:"2u" }}</small>
+                {% endif %}
+            </div>
+        </header>
+
+        <dl class="pay-receipt-grid">
+            <div class="pay-receipt-box"><dt>Presupuesto vinculado</dt><dd>{{ presupuesto.folio }}</dd></div>
+            <div class="pay-receipt-box"><dt>Modalidad</dt><dd>{{ pago.get_modalidad_display }}</dd></div>
+            <div class="pay-receipt-box"><dt>Método de pago</dt><dd>{{ pago.get_metodo_display }}</dd></div>
+            <div class="pay-receipt-box"><dt>Referencia / ID</dt><dd>{{ pago.referencia_externa|default:"Pendiente" }}</dd></div>
+            <div class="pay-receipt-box"><dt>Fecha de registro</dt><dd>{{ pago.creado|date:"d/m/Y H:i" }} UTC</dd></div>
+            <div class="pay-receipt-box">
+                <dt>Estado del presupuesto</dt>
+                <dd>{{ resumen.estado_etiqueta }} (Saldo: ${{ resumen.saldo_pendiente|floatformat:"2u" }} USD)</dd>
+            </div>
+            {% if pago.titular_origen %}
+                <div class="pay-receipt-box"><dt>Titular / Emisor</dt><dd>{{ pago.titular_origen }}</dd></div>
+            {% endif %}
+            {% if pago.verificado_en %}
+                <div class="pay-receipt-box"><dt>Verificado el</dt><dd>{{ pago.verificado_en|date:"d/m/Y H:i" }} UTC</dd></div>
+            {% endif %}
+        </dl>
+
+        {% if pago.comprobante %}
+            <p style="margin:0 0 1rem;">
+                <a class="pay-btn-ghost" href="{% url 'pagos:comprobante' pago.pk pago.token %}" target="_blank" rel="noopener noreferrer">
+                    <span>Ver comprobante adjunto</span>
+                </a>
+            </p>
+        {% endif %}
+
+        {% if pago.notas_cliente %}
+            <p class="pay-trust-note"><strong>Nota del cliente:</strong> {{ pago.notas_cliente }}</p>
+        {% endif %}
+
+        {% if resumen.puede_pagar and pago.estado != "en_revision" %}
+            <div class="pay-submit-row no-print">
+                <span style="color:#4a645c;">Saldo restante en {{ presupuesto.folio }}: <strong>${{ resumen.saldo_pendiente|floatformat:"2u" }} USD</strong></span>
+                <a class="pay-btn-primary" href="{% url 'pagos:checkout' presupuesto.pk presupuesto.token %}">
+                    <span>Pagar saldo pendiente</span>
+                </a>
+            </div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

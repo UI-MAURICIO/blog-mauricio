@@ -1,0 +1,24 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Catálogo de permisos | Panel{% endblock %}
+{% block meta_description %}Consulta los permisos disponibles en las aplicaciones del sitio.{% endblock %}
+{% block panel_heading %}Catálogo de permisos{% endblock %}
+{% block breadcrumb_current %}Catálogo de permisos{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading"><div><p class="dash-eyebrow">Acceso y equipo</p><h1>Catálogo de permisos</h1><p>Consulta los permisos que pueden asignarse directamente a usuarios o por medio de grupos. Los cambios se realizan desde la edición de cada grupo o cuenta.</p></div></section>
+<div class="panel-button-row" aria-label="Gestión de permisos"><a class="panel-button panel-button-secondary" href="{% url 'panel:usuarios' %}">Usuarios</a><a class="panel-button panel-button-secondary" href="{% url 'panel:grupos' %}">Grupos y roles</a></div>
+<section class="panel-card" aria-labelledby="permissions-list-title">
+    <div class="panel-list-summary"><h2 id="permissions-list-title">Permisos disponibles</h2><span>{{ total_permisos }} en total</span></div>
+    <form class="panel-filters panel-filters-compact" method="get" role="search"><label><span>Buscar</span><input class="panel-form-control" type="search" name="q" value="{{ filtros.q }}" placeholder="Aplicación, modelo o permiso"></label><div class="panel-filter-actions"><button class="panel-button panel-button-secondary" type="submit">Buscar</button>{% if filtros.q %}<a href="{% url 'panel:permisos_catalogo' %}">Limpiar</a>{% endif %}</div></form>
+    {% if permisos_por_aplicacion %}
+        {% for grupo in permisos_por_aplicacion %}
+            <section class="panel-permission-group" aria-labelledby="permissions-{{ forloop.counter }}">
+                <div class="panel-list-summary"><h3 id="permissions-{{ forloop.counter }}">{{ grupo.aplicacion|title }}</h3><span>{{ grupo.permisos|length }} permiso{{ grupo.permisos|length|pluralize:"s" }}</span></div>
+                <div class="panel-table-scroll"><table class="panel-table"><thead><tr><th scope="col">Permiso</th><th scope="col">Código</th><th scope="col">Modelo</th></tr></thead><tbody>{% for permiso in grupo.permisos %}<tr><th scope="row">{{ permiso.name }}</th><td><code>{{ permiso.codename }}</code></td><td>{{ permiso.content_type.model }}</td></tr>{% endfor %}</tbody></table></div>
+            </section>
+        {% endfor %}
+        {% if is_paginated %}<nav class="panel-pagination" aria-label="Paginación de permisos"><span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}{% if page_obj.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}</div></nav>{% endif %}
+    {% else %}<div class="panel-empty" role="status"><span aria-hidden="true">—</span><h2>No hay permisos para esa búsqueda</h2><p>Prueba con otro término.</p><a class="panel-button panel-button-secondary" href="{% url 'panel:permisos_catalogo' %}">Limpiar búsqueda</a></div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Pagar {{ presupuesto.folio }} | Impulso Digital{% endblock %}
+{% block meta_description %}Pasarela de pagos híbrida de Impulso Digital para el presupuesto {{ presupuesto.folio }}.{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/pagos.css' %}?v=2">
+{% endblock %}
+
+{% block extra_scripts %}
+    {{ block.super }}
+    <script src="{% static 'js/pagos.js' %}?v=3" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="container pay-shell">
+    <header class="pay-hero">
+        <div>
+            <p class="pay-eyebrow">Pasarela híbrida segura · Impulso Digital</p>
+            <h1>Pagar presupuesto {{ presupuesto.folio }}</h1>
+            <p>{{ presupuesto.get_modelo_negocio_display }}. Elige si deseas cubrir el anticipo o el monto total mediante pasarela automática o pago directo verificado.</p>
+        </div>
+        <div class="pay-hero-amount">
+            <span>Monto a pagar ahora</span>
+            <strong data-active-amount>${{ monto_anticipo|floatformat:"2u" }} USD</strong>
+            <small data-active-ves>
+                {% if ves_anticipo %}Ref. local aprox.: Bs. {{ ves_anticipo|floatformat:"2u" }}{% else %}Cálculo oficial protegido en servidor{% endif %}
+            </small>
+        </div>
+    </header>
+
+    <div class="pay-grid">
+        <form method="post" enctype="multipart/form-data" class="pay-card" data-hybrid-checkout>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="pay-sandbox-banner" role="alert">
+                    {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+                </div>
+            {% endif %}
+
+            <h2 class="pay-step-title">
+                <span class="pay-step-num">1</span>
+                <span>Selecciona el monto a pagar</span>
+            </h2>
+
+            <div class="pay-modality-grid">
+                {% if not tiene_anticipo_cubierto %}
+                    <label class="pay-choice-card">
+                        <input
+                            type="radio"
+                            name="modalidad"
+                            value="anticipo"
+                            data-usd="{{ monto_anticipo|floatformat:'2u' }}"
+                            data-ves="{% if ves_anticipo %}{{ ves_anticipo|floatformat:'2u' }}{% endif %}"
+                            {% if form.modalidad.value == "anticipo" or not form.modalidad.value %}checked{% endif %}
+                        >
+                        <strong>Anticipo sugerido</strong>
+                        <span class="pay-choice-price">${{ monto_anticipo|floatformat:"2u" }} USD</span>
+                        <small>Reserva fecha de inicio y activa el proyecto de inmediato.</small>
+                    </label>
+                    <label class="pay-choice-card">
+                        <input
+                            type="radio"
+                            name="modalidad"
+                            value="total"
+                            data-usd="{{ monto_total|floatformat:'2u' }}"
+                            data-ves="{% if ves_total %}{{ ves_total|floatformat:'2u' }}{% endif %}"
+                            {% if form.modalidad.value == "total" %}checked{% endif %}
+                        >
+                        <strong>Pago total (100%)</strong>
+                        <span class="pay-choice-price">${{ monto_total|floatformat:"2u" }} USD</span>
+                        <small>Cubre el presupuesto completo en una sola transacción.</small>
+                    </label>
+                {% else %}
+                    <label class="pay-choice-card is-selected">
+                        <input
+                            type="radio"
+                            name="modalidad"
+                            value="saldo"
+                            data-usd="{{ monto_total|floatformat:'2u' }}"
+                            data-ves="{% if ves_total %}{{ ves_total|floatformat:'2u' }}{% endif %}"
+                            checked
+                        >
+                        <strong>Liquidar saldo pendiente</strong>
+                        <span class="pay-choice-price">${{ monto_total|floatformat:"2u" }} USD</span>
+                        <small>Ya tienes ${{ resumen.total_aprobado|floatformat:"2u" }} USD aprobados anteriormente.</small>
+                    </label>
+                {% endif %}
+            </div>
+
+            <h2 class="pay-step-title">
+                <span class="pay-step-num">2</span>
+                <span>Elige tu método de pago</span>
+            </h2>
+
+            {% if config.stripe_activo or config.paypal_activo %}
+                <p class="pay-group-label">Confirmación automática inmediata</p>
+                <div class="pay-methods-grid">
+                    {% if config.stripe_activo %}
+                        <label class="pay-choice-card">
+                            <input type="radio" name="metodo" value="stripe" {% if form.metodo.value == "stripe" %}checked{% endif %}>
+                            <span class="pay-method-badge is-auto">{% if stripe_live %}Automático{% else %}Sandbox activo{% endif %}</span>
+                            <strong>Stripe · Tarjeta / Apple Pay</strong>
+                            <small>Visa, Mastercard, Amex y wallets en USD.</small>
+                        </label>
+                    {% endif %}
+                    {% if config.paypal_activo %}
+                        <label class="pay-choice-card">
+                            <input type="radio" name="metodo" value="paypal" {% if form.metodo.value == "paypal" %}checked{% endif %}>
+                            <span class="pay-method-badge is-auto">{% if paypal_live %}Automático{% else %}Sandbox activo{% endif %}</span>
+                            <strong>PayPal</strong>
+                            <small>Saldo PayPal o tarjeta internacional en USD.</small>
+                        </label>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if config.zelle_activo or config.binance_activo or config.pago_movil_activo or config.transferencia_activo or config.ubii_activo %}
+                <p class="pay-group-label">Pagos directos con verificación de comprobante</p>
+                <div class="pay-methods-grid">
+                    {% if config.zelle_activo %}
+                        <label class="pay-choice-card">
+                            <input type="radio" name="metodo" value="zelle" {% if form.metodo.value == "zelle" %}checked{% endif %}>
+                            <span class="pay-method-badge is-manual">Directo USD</span>
+                            <strong>Zelle</strong>
+                            <small>Transferencia directa sin comisión de pasarela.</small>
+                        </label>
+                    {% endif %}
+                    {% if config.binance_activo %}
+                        <label class="pay-choice-card">
+                            <input type="radio" name="metodo" value="binance" {% if form.metodo.value == "binance" %}checked{% endif %}>
+                            <span class="pay-method-badge is-manual">Cripto / USDT</span>
+                            <strong>Binance Pay / USDT</strong>
+                            <small>Transferencia instantánea en stablecoin.</small>
+                        </label>
+                    {% endif %}
+                    {% if config.pago_movil_activo %}
+                        <label class="pay-choice-card">
+                            <input type="radio" name="metodo" value="pago_movil" {% if form.metodo.value == "pago_movil" %}checked{% endif %}>
+                            <span class="pay-method-badge is-manual">Local Bs.</span>
+                            <strong>Pago Móvil</strong>
+                            <small>Transferencia interbancaria inmediata.</small>
+                        </label>
+                    {% endif %}
+                    {% if config.transferencia_activo %}
+                        <label class="pay-choice-card">
+                            <input type="radio" name="metodo" value="transferencia" {% if form.metodo.value == "transferencia" %}checked{% endif %}>
+                            <span class="pay-method-badge is-manual">Bancaria</span>
+                            <strong>Transferencia bancaria</strong>
+                            <small>Depósito o transferencia a cuenta empresarial.</small>
+                        </label>
+                    {% endif %}
+                    {% if config.ubii_activo %}
+                        <label class="pay-choice-card">
+                            <input type="radio" name="metodo" value="ubii" {% if form.metodo.value == "ubii" %}checked{% endif %}>
+                            <span class="pay-method-badge is-manual">Ubii Venezuela</span>
+                            <strong>Ubii Pagos / Ubii App</strong>
+                            <small>Cobro directo verificado vía Ubii con comprobante.</small>
+                        </label>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {# Paneles dinámicos con datos reales de pago según método #}
+            <div class="pay-instructions-box" data-method-instructions="stripe" hidden>
+                <h3>Checkout seguro con Stripe</h3>
+                <p style="margin:0;color:#2e4f45;">Serás redirigido a una sesión cifrada de pago{% if not stripe_live %} (en <strong>modo Sandbox de pruebas</strong> hasta que configures tus llaves reales en el servidor){% endif %}. Al aprobarse, tu recibo se genera automáticamente.</p>
+            </div>
+
+            <div class="pay-instructions-box" data-method-instructions="paypal" hidden>
+                <h3>Checkout seguro con PayPal</h3>
+                <p style="margin:0;color:#2e4f45;">Autoriza el pago con tu cuenta PayPal o tarjeta internacional en USD{% if not paypal_live %} (actualmente en <strong>modo Sandbox de pruebas</strong>){% endif %} y regresa automáticamente con tu recibo confirmado.</p>
+            </div>
+
+            <div class="pay-instructions-box" data-method-instructions="zelle" hidden>
+                <h3>Datos para transferir por Zelle</h3>
+                <dl class="pay-details-dl">
+                    <div><dt>Titular</dt><dd>{{ config.zelle_titular|default:"Impulso Digital" }}</dd></div>
+                    <div><dt>Correo Zelle</dt><dd>{{ config.zelle_correo|default:"Por configurar en panel" }}</dd></div>
+                    <div><dt>Concepto sugerido</dt><dd>{{ presupuesto.folio }}</dd></div>
+                </dl>
+            </div>
+
+            <div class="pay-instructions-box" data-method-instructions="binance" hidden>
+                <h3>Datos para pagar con Binance Pay / USDT</h3>
+                <dl class="pay-details-dl">
+                    <div><dt>Binance Pay ID / Cuenta</dt><dd>{{ config.binance_id|default:"Por configurar en panel" }}</dd></div>
+                    <div><dt>Red / Detalle</dt><dd>{{ config.binance_red|default:"USDT · TRC20 / Binance Pay" }}</dd></div>
+                    <div><dt>Nota de pago</dt><dd>{{ presupuesto.folio }}</dd></div>
+                </dl>
+            </div>
+
+            <div class="pay-instructions-box" data-method-instructions="pago_movil" hidden>
+                <h3>Datos para Pago Móvil</h3>
+                <dl class="pay-details-dl">
+                    <div><dt>Banco</dt><dd>{{ config.pago_movil_banco|default:"Por configurar" }}</dd></div>
+                    <div><dt>Teléfono</dt><dd>{{ config.pago_movil_telefono|default:"Por configurar" }}</dd></div>
+                    <div><dt>Cédula / RIF</dt><dd>{{ config.pago_movil_documento|default:"Por configurar" }}</dd></div>
+                    {% if config.tasa_cambio_ves > 0 %}
+                        <div><dt>Tasa referencial</dt><dd>Bs. {{ config.tasa_cambio_ves|floatformat:"2u" }} / USD</dd></div>
+                    {% endif %}
+                </dl>
+            </div>
+
+            <div class="pay-instructions-box" data-method-instructions="transferencia" hidden>
+                <h3>Datos para transferencia bancaria</h3>
+                <dl class="pay-details-dl">
+                    <div><dt>Banco</dt><dd>{{ config.transferencia_banco|default:"Por configurar" }}</dd></div>
+                    <div><dt>Titular</dt><dd>{{ config.transferencia_titular|default:"Impulso Digital" }}</dd></div>
+                    <div><dt>Número de cuenta</dt><dd>{{ config.transferencia_cuenta|default:"Solicitar en chat o configurar en panel" }}</dd></div>
+                    {% if config.transferencia_documento %}
+                        <div><dt>RIF / Documento</dt><dd>{{ config.transferencia_documento }}</dd></div>
+                    {% endif %}
+                </dl>
+            </div>
+
+            <div class="pay-instructions-box" data-method-instructions="ubii" hidden>
+                <h3>Datos para pagar con Ubii Pagos / Ubii App</h3>
+                <dl class="pay-details-dl">
+                    <div><dt>Comercio / Titular</dt><dd>{{ config.ubii_comercio|default:"Impulso Digital" }}</dd></div>
+                    <div><dt>Cuenta / Teléfono / Enlace Ubii</dt><dd>{{ config.ubii_identificador|default:"Por configurar en panel" }}</dd></div>
+                    <div><dt>Modalidad</dt><dd>{{ config.ubii_nota|default:"Ubii App / Ubii Pagos" }}</dd></div>
+                    <div><dt>Concepto sugerido</dt><dd>{{ presupuesto.folio }}</dd></div>
+                    {% if config.tasa_cambio_ves > 0 %}
+                        <div><dt>Tasa referencial</dt><dd>Bs. {{ config.tasa_cambio_ves|floatformat:"2u" }} / USD</dd></div>
+                    {% endif %}
+                </dl>
+            </div>
+
+            {# Campos para métodos directos con comprobante #}
+            <div class="pay-manual-fields" data-manual-fields hidden>
+                <div class="pay-field">
+                    <label for="id_referencia_externa">{{ form.referencia_externa.label }} *</label>
+                    {{ form.referencia_externa }}
+                    {% for err in form.referencia_externa.errors %}<p class="pay-field-error">{{ err }}</p>{% endfor %}
+                </div>
+                <div class="pay-field">
+                    <label for="id_titular_origen">{{ form.titular_origen.label }} *</label>
+                    {{ form.titular_origen }}
+                    {% for err in form.titular_origen.errors %}<p class="pay-field-error">{{ err }}</p>{% endfor %}
+                </div>
+                <div class="pay-field">
+                    <label for="id_comprobante">{{ form.comprobante.label }}</label>
+                    {{ form.comprobante }}
+                    {% for err in form.comprobante.errors %}<p class="pay-field-error">{{ err }}</p>{% endfor %}
+                </div>
+            </div>
+
+            <div class="pay-field" style="margin-top:1rem;">
+                <label for="id_notas_cliente">{{ form.notas_cliente.label }}</label>
+                {{ form.notas_cliente }}
+            </div>
+
+            <div class="pay-submit-row">
+                <a class="pay-btn-ghost" href="{{ presupuesto.get_absolute_url }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>Volver al presupuesto</span>
+                </a>
+                <button class="pay-btn-primary" type="submit">
+                    <span data-submit-label>Continuar al pago</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+            </div>
+        </form>
+
+        <aside>
+            <div class="pay-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+                    <h2 style="margin:0;font-size:1.05rem;color:#0e3a2f;">Resumen {{ presupuesto.folio }}</h2>
+                    <span class="pay-status-pill is-{{ resumen.estado_clave }}">{{ resumen.estado_etiqueta }}</span>
+                </div>
+                <ul class="pay-summary-list">
+                    <li><span>Productos</span><strong>${{ presupuesto.subtotal_productos|floatformat:"2u" }}</strong></li>
+                    <li><span>Servicios</span><strong>${{ presupuesto.subtotal_servicios|floatformat:"2u" }}</strong></li>
+                    {% if presupuesto.costo_contenido > 0 %}
+                        <li><span>Preparación de contenido</span><strong>${{ presupuesto.costo_contenido|floatformat:"2u" }}</strong></li>
+                    {% endif %}
+                    <li><span>Mano de obra</span><strong>${{ presupuesto.total_mano_obra|floatformat:"2u" }}</strong></li>
+                    <li class="is-total"><span>Total presupuesto</span><span>${{ presupuesto.total_estimado|floatformat:"2u" }} USD</span></li>
+                    {% if resumen.total_aprobado > 0 %}
+                        <li><span>Ya abonado</span><strong style="color:#0a6341;">-${{ resumen.total_aprobado|floatformat:"2u" }} USD</strong></li>
+                        <li class="is-total"><span>Saldo pendiente</span><span>${{ resumen.saldo_pendiente|floatformat:"2u" }} USD</span></li>
+                    {% endif %}
+                </ul>
+                {% if config.instrucciones_adicionales %}
+                    <p class="pay-trust-note">{{ config.instrucciones_adicionales }}</p>
+                {% endif %}
+            </div>
+
+            {% if resumen.pagos %}
+                <div class="pay-card">
+                    <h3 style="margin:0 0 0.75rem;font-size:0.98rem;color:#0e3a2f;">Movimientos registrados</h3>
+                    <ul class="pay-summary-list">
+                        {% for p in resumen.pagos %}
+                            <li>
+                                <a href="{{ p.get_absolute_url }}" style="color:#0e3a2f;font-weight:700;text-decoration:none;">
+                                    {{ p.codigo }} · {{ p.get_metodo_display }}
+                                </a>
+                                <span class="pay-status-pill is-{{ p.estado }}">${{ p.monto_usd|floatformat:"2u" }} · {{ p.get_estado_display }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </aside>
+    </div>
+</section>
+{% endblock %}

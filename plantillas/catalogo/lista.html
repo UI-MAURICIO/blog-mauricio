@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}{% if titulo_seo %}{{ titulo_seo }}{% else %}{{ titulo_seccion }} | Impulso Digital{% endif %}{% endblock %}
+{% block meta_description %}{{ descripcion_seo|default:descripcion_seccion|truncatechars:160 }}{% endblock %}
+{% block og_title %}{% if titulo_seo %}{{ titulo_seo }}{% else %}{{ titulo_seccion }} | Impulso Digital{% endif %}{% endblock %}
+{% block og_description %}{{ descripcion_seo|default:descripcion_seccion|truncatechars:160 }}{% endblock %}
+{% block twitter_title %}{% if titulo_seo %}{{ titulo_seo }}{% else %}{{ titulo_seccion }} | Impulso Digital{% endif %}{% endblock %}
+{% block twitter_description %}{{ descripcion_seo|default:descripcion_seccion|truncatechars:160 }}{% endblock %}
+
+{% block extra_structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "CollectionPage",
+            "name": "{{ titulo_seccion|escapejs }}",
+            "description": "{{ descripcion_seccion|truncatechars:160|escapejs }}",
+            "url": "{{ seo_canonical_url }}",
+            "inLanguage": "es"
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Inicio", "item": "{{ seo_site_url }}/"},
+                {"@type": "ListItem", "position": 2, "name": "{{ titulo_seccion|escapejs }}", "item": "{{ seo_canonical_url }}"}
+            ]
+        }
+    ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+    <div class="container">
+        <p class="eyebrow">{{ eyebrow_seccion|default:"Impulso Digital" }}</p>
+        <h1>{{ titulo_seccion }}</h1>
+        <p>{{ descripcion_seccion }}</p>
+    </div>
+</section>
+<section class="section container">
+    <form class="filter-form" method="get">
+        <label>Buscar<input type="search" name="q" value="{{ filtros.q }}" placeholder="Título o palabra clave"></label>
+        <label>Categoría
+            <select name="categoria"><option value="">Todas</option>
+                {% for categoria in categorias %}<option value="{{ categoria.slug }}" {% if filtros.categoria == categoria.slug %}selected{% endif %}>{{ categoria.nombre }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Etiqueta
+            <select name="etiqueta"><option value="">Todas</option>
+                {% for etiqueta in etiquetas %}<option value="{{ etiqueta.slug }}" {% if filtros.etiqueta == etiqueta.slug %}selected{% endif %}>{{ etiqueta.nombre }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Ordenar<select name="orden">
+            {% for valor, nombre in ordenes %}<option value="{{ valor }}" {% if filtros.orden == valor or not filtros.orden and valor == "recientes" %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+        </select></label>
+        <button class="button button-primary" type="submit">Aplicar filtros</button>
+    </form>
+
+    {% if object_list %}
+        <div class="content-grid">
+            {% for item in object_list %}{% include "componentes/tarjeta_contenido.html" with item=item etiqueta=etiqueta_tarjeta %}{% endfor %}
+        </div>
+        {% include "componentes/paginacion.html" %}
+    {% else %}
+        <div class="empty-state"><h2>No encontramos contenido con esos filtros.</h2><p>Prueba otra búsqueda o revisa el catálogo más adelante.</p></div>
+    {% endif %}
+</section>
+{% if preguntas_frecuentes %}
+    {% include "componentes/faq_acordeon.html" with faq_id="lista-servicios" %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{
+  "name": "blog-mauricio",
+  "private": true,
+  "scripts": {
+    "css:build": "tailwindcss -i ./recursos/css/entrada.css -o ./recursos/css/estilos.css --minify && tailwindcss -i ./recursos/css/admin-panel.css -o ./recursos/css/admin-panel-built.css --minify",
+    "css:watch": "tailwindcss -i ./recursos/css/entrada.css -o ./recursos/css/estilos.css --watch",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.1",
+    "tailwindcss": "^3.4.17"
+  }
+}

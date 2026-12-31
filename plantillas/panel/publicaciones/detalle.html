@@ -1,0 +1,50 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}{{ publicacion.titulo }} | Publicaciones{% endblock %}
+{% block meta_description %}Consulta y administra esta publicación.{% endblock %}
+{% block panel_heading %}Detalle de publicación{% endblock %}
+{% block breadcrumb_current %}{{ publicacion.titulo }}{% endblock %}
+
+{% block panel_content %}
+<div class="panel-page-heading">
+    <div>
+        <p class="dash-eyebrow">{{ publicacion.get_tipo_display }}{% if publicacion.numero %} · N.º {{ publicacion.numero }}{% endif %}</p>
+        <h1>{{ publicacion.titulo }}</h1>
+        <p>Creada {{ publicacion.creado|date:"d/m/Y H:i" }} · Actualizada {{ publicacion.actualizado|date:"d/m/Y H:i" }}</p>
+    </div>
+    <div class="panel-button-row">
+        <a class="panel-button panel-button-secondary" href="{% url 'panel:publicacion_editar' publicacion.pk %}">Editar</a>
+        <a class="panel-button panel-button-danger-outline" href="{% url 'panel:publicacion_eliminar' publicacion.pk %}">Eliminar</a>
+    </div>
+</div>
+
+<article class="panel-card panel-publication-detail">
+    <div class="panel-detail-status">
+        <span class="panel-status panel-status-{{ publicacion.estado }}">{{ publicacion.get_estado_display }}</span>
+        {% if publicacion.fecha_publicacion %}<time datetime="{{ publicacion.fecha_publicacion|date:'c' }}">Fecha: {{ publicacion.fecha_publicacion|date:"d/m/Y H:i" }}</time>{% endif %}
+    </div>
+    {% if publicacion.resumen %}<p class="panel-publication-summary">{{ publicacion.resumen }}</p>{% endif %}
+    <div class="panel-prose">{{ publicacion.descripcion|linebreaks }}</div>
+    {% if publicacion.categorias.exists or publicacion.etiquetas.exists %}
+        <div class="panel-taxonomy">
+            {% if publicacion.categorias.exists %}<div><h2>Categorías</h2><ul>{% for categoria in publicacion.categorias.all %}<li>{{ categoria.nombre }}</li>{% endfor %}</ul></div>{% endif %}
+            {% if publicacion.etiquetas.exists %}<div><h2>Etiquetas</h2><ul>{% for etiqueta in publicacion.etiquetas.all %}<li>{{ etiqueta.nombre }}</li>{% endfor %}</ul></div>{% endif %}
+        </div>
+    {% endif %}
+    {% if publicacion.recursos.exists %}
+        <div class="panel-resource-list"><h2>Recursos asociados</h2><ul>{% for recurso in publicacion.recursos.all %}<li><a href="{{ recurso.archivo.url }}">{{ recurso.nombre }}</a></li>{% endfor %}</ul></div>
+    {% endif %}
+    <div class="panel-detail-actions">
+        {% if publicacion.estado != "publicado" %}
+            <form method="post" action="{% url 'panel:publicacion_estado' publicacion.pk %}">{% csrf_token %}<input type="hidden" name="estado" value="publicado"><button class="panel-button panel-button-primary" type="submit">Publicar</button></form>
+        {% endif %}
+        {% if publicacion.estado != "archivado" %}
+            <form method="post" action="{% url 'panel:publicacion_estado' publicacion.pk %}">{% csrf_token %}<input type="hidden" name="estado" value="archivado"><button class="panel-button panel-button-secondary" type="submit">Archivar</button></form>
+        {% endif %}
+        {% if publicacion.estado != "borrador" %}
+            <form method="post" action="{% url 'panel:publicacion_estado' publicacion.pk %}">{% csrf_token %}<input type="hidden" name="estado" value="borrador"><button class="panel-button panel-button-secondary" type="submit">Volver a borrador</button></form>
+        {% endif %}
+        <a class="panel-text-link" href="{% url 'panel:publicaciones' %}">Volver al listado</a>
+    </div>
+</article>
+{% endblock %}

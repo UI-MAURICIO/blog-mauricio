@@ -1,0 +1,13 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Confirmar eliminación | Usuarios y permisos{% endblock %}
+{% block meta_description %}Confirma esta acción permanente.{% endblock %}
+{% block panel_heading %}Confirmar eliminación{% endblock %}
+{% block breadcrumb_current %}Eliminar{% endblock %}
+
+{% block panel_content %}
+<section class="panel-confirm-card"><span class="panel-confirm-icon" aria-hidden="true">!</span><p class="dash-eyebrow">Acción permanente</p>
+    {% if usuario %}<h1>¿Eliminar la cuenta “{{ usuario.username }}”?</h1><p>Se eliminarán los datos de esta cuenta y no podrá iniciar sesión. Esta acción no se puede deshacer.</p>{% else %}<h1>¿Eliminar el grupo “{{ grupo.name }}”?</h1><p>Las cuentas miembros conservarán sus datos, pero dejarán de recibir los permisos asignados a este grupo.</p>{% endif %}
+    <form method="post" data-loading-form>{% csrf_token %}<button class="panel-button panel-button-danger" type="submit" data-loading-submit data-loading-label="Eliminando…">Sí, eliminar</button><a class="panel-button panel-button-secondary" href="{% if usuario %}{% url 'panel:usuario_detalle' usuario.pk %}{% else %}{% url 'panel:grupos' %}{% endif %}">Cancelar</a></form>
+</section>
+{% endblock %}

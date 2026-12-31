@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo de soluciones — Impulso Digital{% endblock %}
+{% block meta_description %}Explora sistemas de packaging, diseño de etiquetas, ERP, CRM y soluciones operativas a medida con presupuesto en USD.{% endblock %}
+{% block og_title %}Catálogo de soluciones — Impulso Digital{% endblock %}
+{% block og_description %}Explora sistemas de packaging, diseño de etiquetas, ERP, CRM y soluciones operativas a medida con presupuesto en USD.{% endblock %}
+{% block twitter_title %}Catálogo de soluciones — Impulso Digital{% endblock %}
+{% block twitter_description %}Explora sistemas de packaging, diseño de etiquetas, ERP, CRM y soluciones operativas a medida con presupuesto en USD.{% endblock %}
+
+{% block extra_structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Inicio", "item": "{{ seo_site_url }}/"},
+        {"@type": "ListItem", "position": 2, "name": "Catálogo", "item": "{{ seo_site_url }}/catalogo/"}
+    ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="page-intro catalog-intro">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Migas de pan"><a href="{% url 'inicio:principal' %}">Inicio</a><span>/</span><span aria-current="page">Catálogo</span></nav>
+        <div class="grid-12 catalog-intro-grid">
+            <div class="catalog-intro-copy"><p class="eyebrow">Catálogo de soluciones · 2026</p><h1>Un buen sistema<br>se nota en <em>cada detalle.</em></h1></div>
+            <p>Del primer trazo al último proceso. Explora soluciones de diseño y tecnología que se adaptan a cómo funciona tu negocio.</p>
+        </div>
+    </div>
+</section>
+<section class="section container catalog-section">
+    <form class="catalog-filters" method="get" aria-label="Filtrar el catálogo">
+        {% if filtros.categoria %}<input type="hidden" name="categoria" value="{{ filtros.categoria }}">{% endif %}
+        <label class="catalog-search-label"><span class="sr-only">Buscar en el catálogo</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" name="q" value="{{ filtros.q }}" placeholder="¿Qué necesitas resolver?"></label>
+        <div class="filter-pills" role="group" aria-label="Filtrar por categoría">
+            <a class="filter-pill {% if not filtros.categoria %}is-selected{% endif %}" href="{% url 'catalogo:lista' %}{% if filtros.q %}?q={{ filtros.q|urlencode }}{% endif %}">Todo</a>
+            {% for categoria in categorias %}
+                <a class="filter-pill {% if filtros.categoria == categoria.slug %}is-selected{% endif %}" href="?categoria={{ categoria.slug }}{% if filtros.q %}&amp;q={{ filtros.q|urlencode }}{% endif %}">{{ categoria.nombre }}</a>
+            {% endfor %}
+            <button class="filter-submit" type="submit">Buscar <span aria-hidden="true">↗</span></button>
+        </div>
+    </form>
+
+    <div class="catalog-results-heading"><p><span>{{ page_obj.paginator.count }}</span> soluciones</p><span>Diseño original · Propuesta personalizada</span></div>
+    {% if productos %}
+        <div class="product-grid">
+            {% for producto in productos %}{% include "componentes/tarjeta_producto.html" with producto=producto %}{% endfor %}
+        </div>
+        {% include "componentes/paginacion.html" %}
+    {% else %}
+        <div class="empty-state"><h2>Estamos preparando nuevas soluciones.</h2><p>Si tienes un reto específico, cuéntanos y crearemos una propuesta a medida.</p><a class="text-link" href="{% url 'contacto:formulario' %}">Iniciar una conversación ↗</a></div>
+    {% endif %}
+</section>
+<section class="catalog-endnote"><div class="container"><p>¿No encuentras exactamente lo que necesitas?</p><a href="{% url 'contacto:formulario' %}">Diseñemos la solución juntos <span>↗</span></a></div></section>
+{% endblock %}

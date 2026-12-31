@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ proyecto.titulo }} | Impulso Digital{% endblock %}
+{% block meta_description %}{{ proyecto.resumen|default:proyecto.descripcion|striptags|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ proyecto.titulo }} | Impulso Digital{% endblock %}
+{% block og_description %}{{ proyecto.resumen|default:proyecto.descripcion|striptags|truncatechars:155 }}{% endblock %}
+{% block twitter_title %}{{ proyecto.titulo|truncatechars:65 }} | Impulso Digital{% endblock %}
+{% block twitter_description %}{{ proyecto.resumen|default:proyecto.descripcion|striptags|truncatechars:155 }}{% endblock %}
+
+{% block extra_structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "CreativeWork",
+            "name": "{{ proyecto.titulo|escapejs }}",
+            "description": "{{ proyecto.resumen|default:proyecto.descripcion|striptags|truncatechars:160|escapejs }}",
+            "url": "{{ seo_canonical_url }}",
+            "image": "{{ seo_og_image_url }}",
+            "inLanguage": "es",
+            "creator": {"@id": "{{ seo_site_url }}/#organization"}
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Inicio", "item": "{{ seo_site_url }}/"},
+                {"@type": "ListItem", "position": 2, "name": "Proyectos", "item": "{{ seo_site_url }}/proyectos/"},
+                {"@type": "ListItem", "position": 3, "name": "{{ proyecto.titulo|escapejs }}", "item": "{{ seo_canonical_url }}"}
+            ]
+        }
+    ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+{% include "componentes/detalle_contenido.html" %}
+<div class="container project-links">
+    {% if proyecto.enlace %}<a class="button button-primary" href="{{ proyecto.enlace }}" rel="noopener noreferrer">Ver proyecto ↗</a>{% endif %}
+    {% if proyecto.repositorio %}<a class="button button-secondary" href="{{ proyecto.repositorio }}" rel="noopener noreferrer">Ver repositorio ↗</a>{% endif %}
+</div>
+{% endblock %}

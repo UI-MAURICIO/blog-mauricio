@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+  <rect width="900" height="600" fill="#dfe8df"/>
+  <circle cx="736" cy="124" r="175" fill="#c8d8ca"/>
+  <rect x="112" y="100" width="676" height="385" rx="20" fill="#253b34"/>
+  <rect x="131" y="121" width="638" height="341" rx="10" fill="#f5f3e9"/>
+  <rect x="131" y="121" width="638" height="43" rx="10" fill="#e6e9df"/>
+  <circle cx="151" cy="142" r="5" fill="#bf7352"/><circle cx="169" cy="142" r="5" fill="#d4ae68"/><circle cx="187" cy="142" r="5" fill="#73937e"/>
+  <rect x="154" y="185" width="130" height="251" rx="7" fill="#e7ece4"/>
+  <rect x="172" y="207" width="70" height="9" rx="4" fill="#60796a"/>
+  <rect x="172" y="236" width="91" height="7" rx="3" fill="#bac8b8"/>
+  <rect x="172" y="258" width="76" height="7" rx="3" fill="#bac8b8"/>
+  <rect x="172" y="280" width="84" height="7" rx="3" fill="#bac8b8"/>
+  <rect x="309" y="185" width="205" height="98" rx="8" fill="#fffdf7"/>
+  <text x="327" y="211" font-family="Arial,sans-serif" font-size="12" fill="#60796a">VENTAS DE HOY</text>
+  <text x="327" y="253" font-family="Arial,sans-serif" font-size="31" font-weight="700" fill="#253b34">$2,840</text>
+  <path d="m431 253 16-17 13 8 20-29 17 10" fill="none" stroke="#bf7352" stroke-width="4"/>
+  <rect x="532" y="185" width="215" height="98" rx="8" fill="#fffdf7"/>
+  <text x="551" y="211" font-family="Arial,sans-serif" font-size="12" fill="#60796a">INVENTARIO</text>
+  <rect x="551" y="231" width="160" height="11" rx="5" fill="#e4e6d9"/>
+  <rect x="551" y="231" width="114" height="11" rx="5" fill="#839a79"/>
+  <text x="551" y="264" font-family="Arial,sans-serif" font-size="12" fill="#60796a">74% disponible</text>
+  <rect x="309" y="301" width="438" height="135" rx="8" fill="#fffdf7"/>
+  <path d="M333 404V360m40 44v-64m40 64v-50m40 50v-78m40 78v-56m40 56v-91m40 91v-69m40 69v-52m40 52v-84" stroke="#839a79" stroke-width="15" stroke-linecap="round"/>
+  <path d="M330 416h392" stroke="#d7ddd1" stroke-width="2"/>
+  <path d="M164 485h570l-50 37H216z" fill="#50675c"/>
+</svg>

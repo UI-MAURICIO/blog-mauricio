@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Acceso al panel | Impulso Digital{% endblock %}
+{% block meta_description %}Acceso privado al panel de administración de Impulso Digital.{% endblock %}
+{% block body_class %} is-panel-login{% endblock %}
+
+{% block content %}
+<section class="panel-login-page">
+    <video class="panel-login-video" autoplay muted loop playsinline preload="auto" data-login-video aria-hidden="true">
+        <source src="{% static 'videos/panel-login-bg.mp4' %}" type="video/mp4">
+    </video>
+    <div class="panel-login-shade" aria-hidden="true"></div>
+    <div class="container panel-login-layout">
+        <div class="panel-login-intro">
+            <p class="eyebrow eyebrow-light">Impulso Digital · Área privada</p>
+            <h1>Tu espacio para hacer que todo funcione.</h1>
+            <p>Administra el catálogo, publica contenido y mantén el sitio al día desde un solo lugar.</p>
+            <a class="panel-login-home" href="{% url 'inicio:principal' %}">← Volver al sitio</a>
+        </div>
+
+        <div class="panel-login-card">
+            <span class="panel-login-mark" aria-hidden="true"><img src="{% static 'images/logo-mauricio.jpeg' %}?v=3" alt="Logo de Impulso Digital"></span>
+            <p class="eyebrow">Acceso seguro</p>
+            <h2>Iniciar sesión</h2>
+            <p class="panel-login-help">Ingresa con tu cuenta de superusuario o administrador autorizado.</p>
+
+            {% if form.non_field_errors %}
+                <div class="panel-login-errors" role="alert">
+                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+            {% endif %}
+
+            <form class="panel-login-form" method="post">
+                {% csrf_token %}
+                {% if redirect_field_value %}
+                    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                {% endif %}
+                <div class="panel-login-field">
+                    {{ form.username.label_tag }}
+                    {{ form.username }}
+                    {% for error in form.username.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="panel-login-field">
+                    {{ form.password.label_tag }}
+                    {{ form.password }}
+                    {% for error in form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                </div>
+                <button class="button button-dark panel-login-submit" type="submit">Entrar al panel <span aria-hidden="true">↗</span></button>
+            </form>
+
+            <p class="panel-login-note">Acceso exclusivo para superusuario root y administradores autorizados.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}{% endblock %}

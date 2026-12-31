@@ -1,0 +1,86 @@
+{% extends "panel/base_panel.html" %}
+{% load static %}
+
+{% block title %}{{ pago.codigo }} | Pagos{% endblock %}
+{% block breadcrumb_current %}{{ pago.codigo }}{% endblock %}
+{% block panel_heading %}Conciliación{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/pagos.css' %}?v=2">
+{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading">
+    <div>
+        <p class="dash-eyebrow">Conciliación · {{ pago.presupuesto.folio }}</p>
+        <h1>Pago {{ pago.codigo }}</h1>
+        <p>{{ pago.get_metodo_display }} · ${{ pago.monto_usd|floatformat:"2u" }} USD · {{ pago.get_estado_display }}</p>
+    </div>
+    <div class="panel-heading-actions">
+        <a class="panel-button panel-button-secondary" href="{% url 'panel:pagos' %}">← Volver a pagos</a>
+        <a class="panel-button panel-button-primary" href="{{ pago.get_absolute_url }}" target="_blank" rel="noopener noreferrer">Abrir recibo</a>
+    </div>
+</section>
+<div style="display:grid;gap:1.25rem;">
+
+    <div class="pay-grid">
+        <section class="pay-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.1rem;">
+                <div>
+                    <h2 style="margin:0;color:#0e3a2f;">{{ pago.codigo }} · ${{ pago.monto_usd|floatformat:"2u" }} USD</h2>
+                    <small style="color:#557068;">Registrado el {{ pago.creado|date:"d/m/Y H:i" }} UTC{% if pago.es_sandbox %} · MODO SANDBOX{% endif %}</small>
+                </div>
+                <span class="pay-status-pill is-{{ pago.estado }}">{{ pago.get_estado_display }}</span>
+            </div>
+
+            <dl class="pay-receipt-grid">
+                <div class="pay-receipt-box"><dt>Presupuesto</dt><dd>{{ pago.presupuesto.folio }}</dd></div>
+                <div class="pay-receipt-box"><dt>Método</dt><dd>{{ pago.get_metodo_display }}</dd></div>
+                <div class="pay-receipt-box"><dt>Modalidad</dt><dd>{{ pago.get_modalidad_display }}</dd></div>
+                <div class="pay-receipt-box"><dt>Referencia externa</dt><dd>{{ pago.referencia_externa|default:"Sin referencia" }}</dd></div>
+                <div class="pay-receipt-box"><dt>Emisor / Titular</dt><dd>{{ pago.titular_origen|default:"No especificado" }}</dd></div>
+                <div class="pay-receipt-box">
+                    <dt>Saldo restante presupuesto</dt>
+                    <dd>${{ resumen_presupuesto.saldo_pendiente|floatformat:"2u" }} USD ({{ resumen_presupuesto.estado_etiqueta }})</dd>
+                </div>
+            </dl>
+
+            {% if pago.comprobante %}
+                <p style="margin:0 0 1rem;">
+                    <a class="pay-btn-primary" href="{% url 'pagos:comprobante' pago.pk pago.token %}" target="_blank" rel="noopener noreferrer">
+                        <span>Ver / Descargar comprobante adjunto</span>
+                    </a>
+                </p>
+            {% endif %}
+
+            {% if pago.notas_cliente %}
+                <p class="pay-trust-note"><strong>Nota del cliente:</strong> {{ pago.notas_cliente }}</p>
+            {% endif %}
+            {% if pago.notas_internas %}
+                <p class="pay-trust-note"><strong>Nota interna actual:</strong> {{ pago.notas_internas }}</p>
+            {% endif %}
+        </section>
+
+        <aside class="pay-card">
+            <h2 style="margin:0 0 0.85rem;font-size:1.05rem;color:#0e3a2f;">Acción de conciliación</h2>
+            <form method="post" style="display:grid;gap:0.9rem;">
+                {% csrf_token %}
+                <div class="pay-field">
+                    <label for="id_accion">Decisión</label>
+                    <select id="id_accion" name="accion" style="width:100%;padding:0.72rem 0.9rem;border-radius:12px;border:1.5px solid rgba(15,58,47,0.18);">
+                        <option value="aprobar">Aprobar y confirmar pago</option>
+                        <option value="rechazar">Rechazar comprobante</option>
+                        <option value="reembolsar">Marcar como reembolsado</option>
+                    </select>
+                </div>
+                <div class="pay-field">
+                    <label for="id_notas_internas">{{ revision_form.notas_internas.label }}</label>
+                    {{ revision_form.notas_internas }}
+                </div>
+                <button class="pay-btn-primary" type="submit">Aplicar y notificar al cliente</button>
+            </form>
+        </aside>
+    </div>
+</div>
+{% endblock %}

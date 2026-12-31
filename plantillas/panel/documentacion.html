@@ -1,0 +1,50 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Guías del sistema | Panel{% endblock %}
+{% block meta_description %}Guías privadas para administrar y mantener el sitio Impulso Digital.{% endblock %}
+{% block panel_heading %}Guías del sistema{% endblock %}
+{% block breadcrumb_current %}Guías del sistema{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading">
+    <div>
+        <p class="dash-eyebrow">Centro de ayuda · Superusuario</p>
+        <h1>Guías del sistema</h1>
+        <p>Instrucciones de administración, publicación, seguridad y operación cotidiana del sitio.</p>
+    </div>
+    <a class="panel-button panel-button-primary" href="{% url 'panel:inicio' %}">Volver al panel <span aria-hidden="true">↗</span></a>
+</section>
+
+<section class="control-documents" aria-label="Guías operativas del sistema">
+    <article class="control-guide">
+        <span class="control-module-index">01</span><div><p class="eyebrow">Contenido</p><h2>Publicar artículos, proyectos y servicios</h2>
+        <ol><li>Abre el módulo correspondiente desde el panel y selecciona <strong>Añadir</strong>.</li><li>Completa título, resumen y descripción; asigna categorías, etiquetas y recursos.</li><li>Guarda como borrador para revisión o cambia el estado a <strong>Publicado</strong> y confirma la fecha.</li><li>Comprueba el resultado en el sitio público. El contenido con fecha futura no se muestra antes de tiempo.</li></ol></div>
+        <div class="control-guide-links"><a href="{% url 'panel:publicaciones' %}">Publicaciones ↗</a><a href="{% url 'panel:proyectos' %}">Proyectos ↗</a><a href="{% url 'panel:servicios' %}">Servicios ↗</a><a href="{% url 'admin:publicaciones_publicacion_changelist' %}">Django Admin ↗</a></div>
+    </article>
+    <article class="control-guide">
+        <span class="control-module-index">02</span><div><p class="eyebrow">Catálogo</p><h2>Administrar soluciones y productos</h2>
+        <ol><li>Desde Productos, crea o edita una solución y selecciona su categoría.</li><li>Asigna una imagen principal y las imágenes de galería desde la biblioteca de recursos.</li><li>Usa <strong>Activo</strong> para mostrar u ocultar el producto y <strong>Destacado</strong> para priorizarlo.</li><li>La selección del sitio sirve para solicitar cotización; no procesa pagos.</li></ol></div>
+        <div class="control-guide-links"><a href="{% url 'panel:catalogo_productos' %}">Productos ↗</a><a href="{% url 'panel:catalogo_categorias' %}">Categorías ↗</a><a href="{% url 'panel:catalogo_etiquetas' %}">Etiquetas ↗</a></div>
+    </article>
+    <article class="control-guide">
+        <span class="control-module-index">03</span><div><p class="eyebrow">Recursos</p><h2>Cargar imágenes, videos y audio</h2>
+        <ol><li>Sube el archivo en Recursos multimedia; se permiten formatos de imagen, audio, video y PDF validados por el sistema.</li><li>Completa el texto alternativo para imágenes y asigna un nombre claro.</li><li>Activa <strong>Publicado</strong> para que aparezca en la galería pública; usa <strong>Orden</strong> y <strong>Destacado</strong> para organizarla.</li><li>Asocia los recursos a productos o publicaciones cuando deban mostrarse en sus páginas.</li></ol></div>
+        <div class="control-guide-links"><a href="{% url 'panel:catalogo_recursos' %}">Biblioteca multimedia ↗</a><a href="{% url 'catalogo:galeria' %}">Galería pública ↗</a></div>
+    </article>
+    <article class="control-guide">
+        <span class="control-module-index">04</span><div><p class="eyebrow">Equipo y seguridad</p><h2>Usuarios, grupos y acceso</h2>
+        <ol><li>Crea cuentas individuales; nunca compartas la cuenta del superusuario.</li><li>Usa grupos para conceder solo los permisos que necesita cada colaborador.</li><li>Reserva el superusuario para administración integral. Activa contraseñas robustas y elimina accesos que ya no se utilicen.</li><li>El panel de control y estas guías son exclusivos de superusuarios.</li></ol></div>
+        <div class="control-guide-links"><a href="{% url 'panel:usuarios' %}">Usuarios del panel ↗</a><a href="{% url 'panel:grupos' %}">Grupos y roles ↗</a><a href="{% url 'panel:permisos_catalogo' %}">Catálogo de permisos ↗</a><a href="{% url 'admin:auth_user_changelist' %}">Usuarios en Django Admin ↗</a></div>
+    </article>
+    <article class="control-guide">
+        <span class="control-module-index">05</span><div><p class="eyebrow">Operación y despliegue</p><h2>Configuración y respaldos</h2>
+        <ol><li>El desarrollo local usa SQLite. En producción, configura PostgreSQL, HTTPS, almacenamiento persistente para medios y variables de entorno privadas.</li><li>Antes de publicar cambios ejecuta migraciones, comprobación Django y pruebas automatizadas.</li><li>Respalda la base de datos de producción y los archivos multimedia por separado; almacena copias fuera del servidor.</li><li>El ZIP de código no incluye usuarios, contraseñas, base local ni archivos <code>.env</code>.</li></ol></div>
+        <div class="control-guide-links"><a href="{% url 'admin:index' %}">Administración Django ↗</a><a href="{% url 'healthcheck' %}">Estado del servicio ↗</a></div>
+    </article>
+    <article class="control-guide">
+        <span class="control-module-index">06</span><div><p class="eyebrow">Identidad y glosario</p><h2>Qué significa IDSMA</h2>
+        <ol><li><strong>I · Implementación:</strong> puesta en marcha práctica de soluciones reales.</li><li><strong>D · Digital:</strong> experiencias web, comercio y herramientas modernas.</li><li><strong>S · Sistemas:</strong> arquitectura, procesos, inventario y automatización.</li><li><strong>MA · Mauricio Arguinzones:</strong> autoría, ingeniería y dirección del estudio.</li></ol></div>
+        <div class="control-guide-links"><a href="{% url 'inicio:principal' %}#estudio">Ver misión en portada ↗</a></div>
+    </article>
+</section>
+{% endblock %}

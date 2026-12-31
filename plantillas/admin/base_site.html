@@ -1,0 +1,135 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Impulso Digital{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <link rel="icon" href="{% static 'images/logo-mauricio.jpeg' %}?v=3" type="image/jpeg">
+{% endblock %}
+
+{% block responsive %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/admin-panel-built.css' %}?v=20">
+{% endblock %}
+
+{% block branding %}
+    <div id="site-name">
+        <a class="group flex items-center gap-3 no-underline transition duration-300" href="{% if user.is_superuser %}{% url 'panel:inicio' %}{% else %}{% url 'admin:index' %}{% endif %}" aria-label="{% if user.is_superuser %}Ir al panel de control de Impulso Digital{% else %}Ir al inicio de administración de Impulso Digital{% endif %}">
+            <span class="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/30 bg-white shadow-md transition duration-300 group-hover:rotate-[-4deg] group-hover:scale-105 group-hover:rounded-full"><img class="h-full w-full object-cover" src="{% static 'images/logo-mauricio.jpeg' %}?v=3" alt="Logo de Impulso Digital"></span>
+            <span class="flex flex-col leading-tight">
+                <strong class="font-serif text-base font-medium tracking-tight text-[#f6f1e6] sm:text-lg">Impulso Digital</strong>
+                <span class="mt-1 text-[9px] font-semibold uppercase tracking-[.22em] text-[#e2b88d]">Administración · Estudio</span>
+            </span>
+        </a>
+    </div>
+    {% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+
+{% block welcome-msg %}{% endblock %}
+
+{% block userlinks %}
+    <span class="admin-welcome">Hola, <strong>{% firstof user.get_short_name user.get_username %}</strong></span>
+    {% if user.is_superuser %}
+        <a class="admin-header-link admin-header-dashboard" href="{% url 'panel:inicio' %}">
+            <svg class="admin-header-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Panel de control
+        </a>
+    {% endif %}
+    {% if site_url %}
+        <a class="admin-header-link" href="{{ site_url }}">
+            <svg class="admin-header-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+            {% translate 'View site' %}
+        </a>
+    {% endif %}
+    {% if user.has_usable_password %}
+        <a class="admin-header-link" href="{% url 'admin:password_change' %}">
+            <svg class="admin-header-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+            {% translate 'Change password' %}
+        </a>
+    {% endif %}
+    <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+        {% csrf_token %}
+        <button class="admin-header-logout" type="submit">
+            <svg class="admin-header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+            {% translate 'Log out' %}
+        </button>
+    </form>
+    {% include "admin/color_theme_toggle.html" %}
+    <script>
+        (() => {
+            const header = document.getElementById("header");
+            if (!header) return;
+            let frame = 0;
+            const syncHeader = () => {
+                frame = 0;
+                const y = window.scrollY || window.pageYOffset || 0;
+                header.classList.toggle("is-scrolled", y > 18);
+                const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+                header.style.setProperty("--admin-scroll-progress", Math.max(0, Math.min(1, y / maxScroll)).toFixed(4));
+            };
+            const schedule = () => {
+                if (!frame) frame = window.requestAnimationFrame(syncHeader);
+            };
+            window.addEventListener("scroll", schedule, { passive: true });
+            window.addEventListener("resize", schedule, { passive: true });
+            syncHeader();
+
+            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                const bindGlow = (el) => {
+                    if (!el) return;
+                    el.addEventListener("pointermove", (ev) => {
+                        const rect = el.getBoundingClientRect();
+                        el.style.setProperty("--ax", `${(((ev.clientX - rect.left) / Math.max(rect.width, 1)) * 100).toFixed(1)}%`);
+                        el.style.setProperty("--ay", `${(((ev.clientY - rect.top) / Math.max(rect.height, 1)) * 100).toFixed(1)}%`);
+                    });
+                };
+                bindGlow(header);
+                bindGlow(document.querySelector(".admin-dashboard-heading"));
+            }
+        })();
+    </script>
+{% endblock %}
+
+{% block footer %}
+    <div class="studio-admin-footer">
+        <div class="studio-admin-footer-top">
+            <div class="studio-admin-footer-brand">
+                <a class="studio-admin-footer-logo" href="{% url 'admin:index' %}">
+                    <span class="studio-admin-footer-mark" aria-hidden="true"><img src="{% static 'images/logo-mauricio.jpeg' %}?v=3" alt="Logo de Impulso Digital"></span>
+                    <span>
+                        <strong>Impulso Digital</strong>
+                        <small>Estudio creativo &amp; sistemas · Centro de administración</small>
+                    </span>
+                </a>
+                <span class="studio-admin-footer-badge"><i></i> Entorno operativo</span>
+            </div>
+            <nav class="studio-admin-footer-links" aria-label="Enlaces del pie de administración">
+                <a href="{% url 'admin:index' %}">Inicio Admin</a>
+                {% if user.is_superuser %}
+                    <a href="{% url 'panel:inicio' %}">Panel de control</a>
+                    <a href="{% url 'panel:documentacion' %}">Guías del sistema</a>
+                {% endif %}
+                <a href="{% url 'catalogo:lista' %}">Catálogo</a>
+                <a href="{% url 'catalogo:galeria' %}">Galería</a>
+                <a class="studio-admin-footer-site-link" href="{% url 'inicio:principal' %}">
+                    <span>Ver sitio</span>
+                    <svg class="admin-icon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 17 17 7"/>
+                        <path d="M7 7h10v10"/>
+                    </svg>
+                </a>
+            </nav>
+        </div>
+        <div class="studio-admin-footer-bottom">
+            <p>&copy; {% now "Y" %} Impulso Digital. Diseño, estrategia y sistemas. <span>Firma: Mauricio Arguinzones.</span></p>
+            <button class="studio-admin-footer-topbtn" type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <span>Subir</span>
+                <svg class="admin-icon-arrow-up" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 7-7 7 7"/>
+                    <path d="M12 19V5"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+{% endblock %}

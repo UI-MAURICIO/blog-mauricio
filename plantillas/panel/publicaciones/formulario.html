@@ -1,0 +1,37 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}{% if object %}Editar {{ object.titulo }}{% else %}Nueva publicación{% endif %} | Panel{% endblock %}
+{% block meta_description %}Formulario de publicación editorial.{% endblock %}
+{% block panel_heading %}{% if object %}Editar publicación{% else %}Nueva publicación{% endif %}{% endblock %}
+{% block breadcrumb_current %}{% if object %}Editar{% else %}Nueva publicación{% endif %}{% endblock %}
+
+{% block panel_content %}
+<section class="panel-page-heading">
+    <div>
+        <p class="dash-eyebrow">Contenido editorial</p>
+        <h1>{% if object %}Editar publicación{% else %}Crear publicación{% endif %}</h1>
+        <p>Completa el contenido, define su estado y relaciona categorías, etiquetas y recursos.</p>
+    </div>
+</section>
+<form class="panel-card panel-editor-form" method="post" data-loading-form>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="panel-form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="panel-form-grid">
+        {% for field in form %}
+            <div class="panel-form-field{% if field.name == 'descripcion' or field.name == 'recursos' or field.name == 'categorias' or field.name == 'etiquetas' %} panel-form-field-wide{% endif %}">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}<p class="panel-form-help">{{ field.help_text }}</p>{% endif %}
+                {% if field.errors %}<div class="panel-form-errors" role="alert">{{ field.errors }}</div>{% endif %}
+            </div>
+        {% endfor %}
+    </div>
+    <div class="panel-form-actions">
+        <button class="panel-button panel-button-primary" type="submit" data-loading-submit data-loading-label="Guardando…">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg>
+            Guardar publicación
+        </button>
+        <a class="panel-button panel-button-secondary" href="{% if object %}{% url 'panel:publicacion_detalle' object.pk %}{% else %}{% url 'panel:publicaciones' %}{% endif %}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

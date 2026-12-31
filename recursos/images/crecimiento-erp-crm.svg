@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#9a765e"/>
+      <stop offset=".5" stop-color="#4f5c4c"/>
+      <stop offset="1" stop-color="#172b27"/>
+    </linearGradient>
+    <linearGradient id="panel" x2="1" y2="1">
+      <stop stop-color="#f4efe4"/>
+      <stop offset="1" stop-color="#dce2d5"/>
+    </linearGradient>
+    <filter id="shadow" x="-.3" y="-.3" width="1.6" height="1.7">
+      <feDropShadow dx="0" dy="20" stdDeviation="17" flood-color="#101c18" flood-opacity=".4"/>
+    </filter>
+  </defs>
+  <rect width="900" height="600" fill="url(#bg)"/>
+  <circle cx="725" cy="105" r="190" fill="#e4c09a" opacity=".12"/>
+  <path d="M0 482 900 352v248H0z" fill="#111f1b" opacity=".36"/>
+  <g filter="url(#shadow)" transform="translate(92 86) rotate(-5 355 212)">
+    <rect width="706" height="422" rx="23" fill="#172923"/>
+    <rect x="15" y="15" width="676" height="392" rx="15" fill="url(#panel)"/>
+    <path d="M15 81h676" stroke="#c8d0c3" stroke-width="2"/>
+    <circle cx="44" cy="48" r="6" fill="#bd7655"/>
+    <circle cx="66" cy="48" r="6" fill="#d9b879"/>
+    <circle cx="88" cy="48" r="6" fill="#738d75"/>
+    <rect x="44" y="111" width="180" height="259" rx="12" fill="#e6e9df"/>
+    <text x="64" y="145" fill="#5f7062" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="1">PIPELINE CRM</text>
+    <rect x="62" y="165" width="144" height="47" rx="8" fill="#fffdf7"/>
+    <circle cx="82" cy="188" r="10" fill="#c0815e"/>
+    <rect x="100" y="180" width="72" height="7" rx="3" fill="#879789"/>
+    <rect x="100" y="193" width="51" height="5" rx="2" fill="#c1cabe"/>
+    <rect x="62" y="223" width="144" height="47" rx="8" fill="#fffdf7"/>
+    <circle cx="82" cy="246" r="10" fill="#8b9b7f"/>
+    <rect x="100" y="238" width="72" height="7" rx="3" fill="#879789"/>
+    <rect x="100" y="251" width="51" height="5" rx="2" fill="#c1cabe"/>
+    <rect x="62" y="281" width="144" height="47" rx="8" fill="#fffdf7"/>
+    <circle cx="82" cy="304" r="10" fill="#d1ad70"/>
+    <rect x="100" y="296" width="72" height="7" rx="3" fill="#879789"/>
+    <rect x="100" y="309" width="51" height="5" rx="2" fill="#c1cabe"/>
+    <rect x="244" y="111" width="418" height="116" rx="12" fill="#fffdf7"/>
+    <text x="269" y="145" fill="#5f7062" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="1">ERP · OPERACIÓN CONECTADA</text>
+    <path d="M270 187h348" stroke="#d9dfd5" stroke-width="2"/>
+    <circle cx="290" cy="187" r="10" fill="#81937d"/>
+    <circle cx="402" cy="187" r="10" fill="#81937d"/>
+    <circle cx="514" cy="187" r="10" fill="#c0815e"/>
+    <circle cx="626" cy="187" r="10" fill="#d0af72"/>
+    <text x="270" y="214" fill="#798579" font-family="Arial,sans-serif" font-size="10">VENTAS</text>
+    <text x="383" y="214" fill="#798579" font-family="Arial,sans-serif" font-size="10">STOCK</text>
+    <text x="490" y="214" fill="#798579" font-family="Arial,sans-serif" font-size="10">EQUIPO</text>
+    <text x="602" y="214" fill="#798579" font-family="Arial,sans-serif" font-size="10">DATOS</text>
+    <rect x="244" y="246" width="198" height="124" rx="12" fill="#fffdf7"/>
+    <text x="266" y="279" fill="#69786a" font-family="Arial,sans-serif" font-size="12">PROCESOS AUTOMATIZADOS</text>
+    <path d="M270 319h40m17 0h40m17 0h35" stroke="#80937d" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="315" cy="319" r="11" fill="#c0815e"/>
+    <circle cx="370" cy="319" r="11" fill="#d0af72"/>
+    <rect x="460" y="246" width="202" height="124" rx="12" fill="#fffdf7"/>
+    <text x="482" y="279" fill="#69786a" font-family="Arial,sans-serif" font-size="12">RESULTADOS DEL MES</text>
+    <text x="482" y="332" fill="#273d34" font-family="Georgia,serif" font-size="36">+28%</text>
+    <path d="m580 327 18-17 16 7 20-26" fill="none" stroke="#bd7655" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g filter="url(#shadow)" transform="translate(663 400) rotate(8)">
+    <rect width="175" height="112" rx="16" fill="#f4efe4"/>
+    <circle cx="34" cy="36" r="9" fill="#83947d"/>
+    <circle cx="69" cy="36" r="9" fill="#c0815e"/>
+    <circle cx="104" cy="36" r="9" fill="#d0af72"/>
+    <path d="M35 37h67m-32 0v29m-36 0h68" fill="none" stroke="#879489" stroke-width="3"/>
+    <text x="22" y="91" fill="#273d34" font-family="Arial,sans-serif" font-size="13" font-weight="700">TODO EN SINCRONÍA</text>
+  </g>
+</svg>

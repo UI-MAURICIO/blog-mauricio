@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Acceso pausado por seguridad | Impulso Digital{% endblock %}
+{% block meta_description %}Pausa temporal de seguridad en Impulso Digital tras varios intentos consecutivos.{% endblock %}
+{% block body_class %} is-lockout-page{% endblock %}
+
+{% block extra_head %}
+    {{ block.super }}
+    <meta name="robots" content="noindex, nofollow">
+    <noscript><meta http-equiv="refresh" content="10;url={% url 'inicio:principal' %}"></noscript>
+    <style>
+        .lockout-section {
+            display: grid;
+            min-height: calc(100svh - 170px);
+            place-items: center;
+            padding: clamp(32px, 6vw, 72px) 16px;
+            background:
+                radial-gradient(520px circle at 82% 16%, rgb(200 114 80 / 16%), transparent 62%),
+                radial-gradient(460px circle at 18% 84%, rgb(23 43 39 / 10%), transparent 60%);
+        }
+        .lockout-card {
+            position: relative;
+            width: min(100%, 540px);
+            overflow: hidden;
+            border: 1.5px solid rgb(226 184 141 / 48%);
+            border-radius: 26px;
+            padding: clamp(28px, 5vw, 44px);
+            color: #172b27;
+            background: rgb(255 253 248 / 96%);
+            box-shadow: 0 24px 58px rgb(10 24 20 / 14%), inset 0 1px 0 rgb(255 255 255 / 70%);
+            text-align: center;
+        }
+        .lockout-card::before {
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 3.5px;
+            background: linear-gradient(90deg, #172b27, #84cbb6, #e2b88d, #c87250);
+            content: "";
+        }
+        .lockout-icon {
+            display: grid;
+            width: 68px;
+            height: 68px;
+            place-items: center;
+            margin: 0 auto 20px;
+            border: 1px solid rgb(185 104 73 / 34%);
+            border-radius: 20px;
+            color: #b55b38;
+            background: linear-gradient(135deg, rgb(226 184 141 / 22%), rgb(185 104 73 / 10%));
+        }
+        .lockout-icon svg {
+            width: 32px;
+            height: 32px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .lockout-eyebrow {
+            margin: 0 0 8px;
+            color: #9e4b2c;
+            font-size: .7rem;
+            font-weight: 750;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+        .lockout-card h1 {
+            margin: 0 0 12px;
+            color: #112420;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(1.65rem, 3.6vw, 2.25rem);
+            font-weight: 500;
+            line-height: 1.12;
+            letter-spacing: -.03em;
+        }
+        .lockout-copy {
+            margin: 0 auto 18px;
+            max-width: 44ch;
+            color: #465852;
+            font-size: .92rem;
+            line-height: 1.65;
+        }
+        .lockout-tip {
+            margin: 0 0 22px;
+            border: 1px solid rgb(23 43 39 / 12%);
+            border-radius: 14px;
+            padding: 12px 16px;
+            color: #2c433c;
+            background: #f6f2e8;
+            font-size: .82rem;
+            line-height: 1.5;
+        }
+        .lockout-countdown {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 24px;
+            color: #5b6d67;
+            font-size: .8rem;
+        }
+        .lockout-countdown strong {
+            color: #112420;
+        }
+        .lockout-progress {
+            height: 6px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgb(23 43 39 / 10%);
+        }
+        .lockout-progress > span {
+            display: block;
+            height: 100%;
+            width: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #172b27, #b55b38, #e2b88d);
+            transform-origin: left;
+            transition: transform 1s linear;
+        }
+        .lockout-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .lockout-btn {
+            display: inline-flex;
+            min-height: 44px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 999px;
+            padding: 10px 20px;
+            font-size: .8rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
+        }
+        .lockout-btn-primary {
+            border: 1px solid rgb(244 211 175 / 48%);
+            color: #ffffff;
+            background: linear-gradient(135deg, #b55b38, #8c3c20);
+        }
+        .lockout-btn-primary:hover {
+            transform: translateY(-1px);
+            background: linear-gradient(135deg, #c2643f, #964123);
+        }
+        .lockout-btn-ghost {
+            border: 1px solid rgb(23 43 39 / 22%);
+            color: #172b27;
+            background: #ffffff;
+        }
+        .lockout-btn-ghost:hover {
+            border-color: #b55b38;
+            color: #9e4b2c;
+        }
+        @media (max-width: 480px) {
+            .lockout-actions .lockout-btn {
+                width: 100%;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<section class="lockout-section" aria-labelledby="lockout-title">
+    <div class="lockout-card" role="alert" data-lockout-redirect="{% url 'inicio:principal' %}" data-lockout-seconds="8">
+        <div class="lockout-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M12 8v4"/>
+                <path d="M12 16h.01"/>
+            </svg>
+        </div>
+        <p class="lockout-eyebrow">Protección de cuenta · Impulso Digital</p>
+        <h1 id="lockout-title">Acceso pausado por seguridad</h1>
+        <p class="lockout-copy">
+            {% if mensaje_bloqueo %}
+                {{ mensaje_bloqueo }}
+            {% else %}
+                Detectamos varios intentos seguidos de inicio de sesión. Para cuidar tu cuenta, activamos una breve pausa automática antes de volver a intentarlo.
+            {% endif %}
+        </p>
+        <p class="lockout-tip">
+            {% if es_ratelimit %}
+                Esta medida protege el sitio contra tráfico automatizado. Podrás volver a intentarlo en unos instantes.
+            {% else %}
+                Verifica que tu usuario no lleve el símbolo <strong>@</strong> al inicio y revisa tu contraseña.
+                Si necesitas acceso inmediato, un administrador puede esperar a que finalice la pausa o reiniciarla desde el servidor.
+            {% endif %}
+        </p>
+        <div class="lockout-countdown" aria-live="polite">
+            <span>Te llevaremos de vuelta al inicio automáticamente en <strong data-lockout-timer>8</strong> segundos…</span>
+            <div class="lockout-progress" aria-hidden="true"><span data-lockout-bar></span></div>
+        </div>
+        <div class="lockout-actions">
+            <a class="lockout-btn lockout-btn-primary" href="{% url 'inicio:principal' %}">Volver al inicio ahora</a>
+            <a class="lockout-btn lockout-btn-ghost" href="{{ request.path }}">Recargar acceso</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+    {{ block.super }}
+    <script>
+        (() => {
+            const card = document.querySelector("[data-lockout-redirect]");
+            if (!card) return;
+            const target = card.dataset.lockoutRedirect || "/";
+            const total = Math.max(3, parseInt(card.dataset.lockoutSeconds || "8", 10));
+            const timerEl = card.querySelector("[data-lockout-timer]");
+            const barEl = card.querySelector("[data-lockout-bar]");
+            let remaining = total;
+
+            const sync = () => {
+                if (timerEl) timerEl.textContent = String(remaining);
+                if (barEl) barEl.style.transform = `scaleX(${Math.max(0, remaining / total).toFixed(4)})`;
+            };
+
+            sync();
+            const interval = window.setInterval(() => {
+                remaining -= 1;
+                if (remaining <= 0) {
+                    window.clearInterval(interval);
+                    if (barEl) barEl.style.transform = "scaleX(0)";
+                    window.location.replace(target);
+                    return;
+                }
+                sync();
+            }, 1000);
+        })();
+    </script>
+{% endblock %}
