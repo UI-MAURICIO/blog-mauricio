@@ -20,6 +20,10 @@ mkdir -p "$ROOT_DIR/archivos/pagos/comprobantes" "$ROOT_DIR/archivos/recursos"
 chown -R "${APP_UID}:${APP_GID}" "$ROOT_DIR/archivos" 2>/dev/null || chmod -R a+rwX "$ROOT_DIR/archivos" || true
 
 cd "$COMPOSE_DIR"
+ln -sfn "$ENV_FILE" "$COMPOSE_DIR/.env"
+echo "==> Asegurando permisos del volumen de estáticos para UID:GID ${APP_UID}:${APP_GID}"
+docker compose run --rm --user 0 --no-deps --entrypoint sh web -c "chown -R ${APP_UID}:${APP_GID} /app/staticfiles" 2>/dev/null || true
+
 echo "==> Construyendo y levantando servicios (PostgreSQL, Redis, Django, Nginx, Cloudflared)"
 if grep -qE '^CLOUDFLARE_TUNNEL_TOKEN=.+$' "$ENV_FILE"; then
     docker compose --profile cloudflare up -d --build

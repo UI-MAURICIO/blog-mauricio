@@ -121,7 +121,14 @@ class Command(BaseCommand):
         for ag in agentes:
             self.stdout.write(f"  - {ag['id']:24s} | {ag['estado']:9s} | {ag['etiqueta_estado']}")
 
-        cliente = Client(HTTP_HOST="127.0.0.1")
+        usar_ssl = bool(getattr(settings, "SECURE_SSL_REDIRECT", False))
+        host_canonico = urlparse(site_url).hostname or ""
+        if host_canonico and host_canonico in settings.ALLOWED_HOSTS:
+            cliente_host = host_canonico
+        else:
+            cliente_host = "127.0.0.1"
+        cliente = Client(HTTP_HOST=cliente_host)
+        extra_req = {"secure": usar_ssl}
         pruebas_agente = [
             ("producto", "Necesito packaging"),
             ("servicio", "Necesito despliegue en Proxmox"),
@@ -133,6 +140,7 @@ class Command(BaseCommand):
                 reverse("catalogo:agente_chat"),
                 data=json.dumps({"mensaje": pregunta, "seleccion": []}),
                 content_type="application/json",
+                **extra_req,
             )
             if resp.status_code != 200:
                 errores.append(f"Agente ({etiqueta}) respondió HTTP {resp.status_code}")
@@ -164,7 +172,7 @@ class Command(BaseCommand):
         revisadas = 0
         for ruta in rutas:
             revisadas += 1
-            resp = cliente.get(ruta)
+            resp = cliente.get(ruta, **extra_req)
             if resp.status_code not in (200, 301, 302):
                 errores.append(f"Ruta {ruta} devolvió HTTP {resp.status_code}")
                 continue
